@@ -1,0 +1,108 @@
+# dns-blocklist
+
+[![Update lists](https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/update.yml?label=daily%20build&logo=githubactions&logoColor=white)](https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/update.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/ci.yml?label=tests&logo=github)](https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/ci.yml)
+[![CodeQL](https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/codeql.yml?label=CodeQL&logo=github)](https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/codeql.yml)
+[![Latest release](https://img.shields.io/github/v/release/jowinjohnchemban/dns-blocklist?label=release&sort=date)](https://github.com/jowinjohnchemban/dns-blocklist/releases/latest)
+[![Entries](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjowinjohnchemban.github.io%2Fdns-blocklist%2Fstats.json&query=%24.lists.default.entries&label=default%20list&suffix=%20entries&color=blue)](https://jowinjohnchemban.github.io/dns-blocklist/)
+[![Licence](https://img.shields.io/github/license/jowinjohnchemban/dns-blocklist)](LICENSE)
+[![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](pyproject.toml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](pyproject.toml)
+
+DNS blocklists for **ads, malware, trackers and analytics**, rebuilt every day from well-known open
+sources, deduplicated, checked against false positives, and published as GitHub releases. Use them in
+a router, Pi-hole, AdGuard Home, Unbound, BIND, Knot Resolver or any DNS filter.
+
+**Website:** <https://jowinjohnchemban.github.io/dns-blocklist/>
+
+```
+https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/list.txt
+```
+
+## Which list?
+
+| List | File | For |
+|---|---|---|
+| **default** | `list.txt` | **Start here.** Ads, malware and trackers. Tuned not to interrupt things people rely on. |
+| strict | `strict.txt` | Everything, including analytics and device telemetry. More blocking, more chance of breakage. |
+| ads | `ads.txt` | Advertising only. |
+| malware | `malware.txt` | Malware, phishing and scams only. |
+| trackers | `trackers.txt` | Cross-site tracking only. |
+| analytics | `analytics.txt` | Analytics services and device telemetry only. |
+
+Combine category lists yourself, or use `list.txt`.
+
+Every list comes in four formats; replace `.txt` with the suffix. Download URL pattern:
+`https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/<name><suffix>`
+
+| Suffix | Format | Subdomains of whole-domain rules |
+|---|---|---|
+| `.txt` | adblock syntax (AdGuard Home, uBlock-style DNS filters) | covered |
+| `.rpz` | DNS Response Policy Zone (BIND, Unbound, Knot Resolver, PowerDNS) | covered |
+| `.hosts` | hosts file (Pi-hole, dnsmasq-style tools) | **not** covered |
+| `.domains` | one name per line | **not** covered |
+
+Hosts files and plain lists cannot say "and everything below it", so they list the name itself only.
+Prefer `.txt` or `.rpz` wherever your software supports them.
+
+### Rule meaning
+
+| Line | Meaning |
+|---|---|
+| `\|\|example.com^` | block `example.com` **and all of its subdomains** |
+| `0.0.0.0 ads.example.com` | block **that exact name only** |
+| `@@\|\|example.com^` | exception: never block this name or its subdomains (wins over the rules above) |
+
+## Not too aggressive, on purpose
+
+A list that breaks things gets turned off. Besides the usual deduplication, every build:
+
+- **drops public suffixes** (`co.uk`, `firm.in`, ...) that sources list by mistake, since blocking one
+  would block every site beneath it;
+- **refuses to publish** if any name in `never-block.txt` (operating-system updates, push notifications,
+  certificate checks, time servers, payments, sign-in, package registries, popular sites) would be blocked;
+- **makes a person review** every popular site (top 1,000 of the [Tranco](https://tranco-list.eu/)
+  ranking) that ends up blocked, and for ranks 1,000-10,000 asks independent public resolvers (AdGuard
+  DNS, Cloudflare, Quad9): a live, popular name that none of them blocks needs a decision before it ships;
+- **keeps the default list lighter**: analytics and telemetry are only in `strict.txt`, and services that
+  apps depend on (deep links, tag-manager CDNs, shared hosting) are listed in `recommended-allow.txt`;
+- **fails closed**: if any source is unreachable or shrinks sharply, or the size swings, nothing is
+  published and the previous release stays current;
+- **skips what DNS cannot express** (URL paths, cosmetic rules, options such as `$third-party`) instead of
+  widening it to a whole domain.
+
+Details: [`blocklist/gates.py`](blocklist/gates.py). False positive? See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Verify a download
+
+Each release has `SHA256SUMS` and a signed build-provenance attestation:
+
+```
+sha256sum -c --ignore-missing SHA256SUMS
+gh attestation verify list.txt -R jowinjohnchemban/dns-blocklist
+```
+
+## Sources
+
+See [ATTRIBUTION.md](ATTRIBUTION.md) and [`sources.txt`](sources.txt): StevenBlack, HaGeZi, uBlock Origin
+(uAssets), EasyList and EasyPrivacy, AdGuard, URLhaus. Only the DNS-expressible part of each is used.
+
+## How it is built
+
+A small, dependency-free Python program (`python -m blocklist.build`), object-oriented with one class per
+concern: `ListParser`, `RuleSet`, `Formatter`s, `Gate`s, `HttpClient`, `DnsOracle`, `Builder`. A GitHub
+Actions workflow runs it daily and publishes the files as a release; **lists are never committed to git.**
+Linted with ruff, type-checked with `mypy --strict`, unit-tested, and analysed by CodeQL.
+
+```
+python -m unittest discover -s tests -t .
+python -m blocklist.build --previous none --no-oracle   # writes dist/
+```
+
+## Licence
+
+The code and the lists are under **GPL-3.0-or-later** ([LICENSE](LICENSE)), because some sources are
+GPL-3.0. Each source keeps its own licence and attribution ([ATTRIBUTION.md](ATTRIBUTION.md)). This is
+a compilation of other people's work; the attribution matters. Not legal advice.
+
+No warranty. Blocklists are opinionated and occasionally wrong; keep an easy way to turn filtering off.
