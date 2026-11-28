@@ -1,0 +1,44 @@
+name: OSV-Scanner
+
+# Checks the project's dependency manifests against the OSV vulnerability database (Google's
+# OSV-Scanner). The builder has no runtime dependencies, so this guards the pinned development tools in
+# requirements-dev.txt and anything added later. Findings appear under Security > Code scanning.
+#   pull request  scans only what the change introduces
+#   push / weekly scans everything, so a newly published advisory for an existing pin is caught
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  scan-full:
+    if: ${{ github.event_name != 'pull_request' }}
+    permissions:
+      actions: read
+      contents: read
+      security-events: write # upload the SARIF report
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      scan-args: |-
+        --recursive
+        ./
+
+  scan-pr:
+    if: ${{ github.event_name == 'pull_request' }}
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932 # v2.7.1
+    with:
+      scan-args: |-
+        --recursive
+        ./

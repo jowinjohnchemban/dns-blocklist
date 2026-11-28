@@ -128,7 +128,7 @@ See [ATTRIBUTION.md](ATTRIBUTION.md) and [`sources.txt`](sources.txt): StevenBla
 A small, dependency-free Python program (`python -m blocklist.build`), object-oriented with one class per
 concern: `ListParser`, `RuleSet`, `Formatter`s, `Gate`s, `HttpClient`, `DnsOracle`, `Builder`. A GitHub
 Actions workflow runs it daily and publishes the files as a release; **lists are never committed to git.**
-Linted with ruff, type-checked with `mypy --strict`, unit-tested, and analysed by CodeQL.
+Linted with ruff, type-checked with `mypy --strict`, unit-tested, analysed by CodeQL and scanned by OSV-Scanner.
 
 ```
 python -m unittest discover -s tests -t .

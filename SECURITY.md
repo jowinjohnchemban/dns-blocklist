@@ -23,3 +23,5 @@ A name that is blocked by mistake is not a security issue: use the false-positiv
   updated through reviewed pull requests.
 - A build that fails any safety gate publishes nothing (see `blocklist/gates.py`).
 - CodeQL analyses the code and the workflows weekly and on every change.
+- [OSV-Scanner](https://google.github.io/osv-scanner/) checks the dependency manifests (the pinned development
+  tools) against the OSV vulnerability database on every pull request and weekly.

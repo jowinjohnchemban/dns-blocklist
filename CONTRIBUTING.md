@@ -29,7 +29,7 @@ The builder is object-oriented, one class per concern, standard library only (no
   else is testable offline.
 
 ```
-pip install ruff mypy
+pip install -r requirements-dev.txt
 ruff check . && ruff format --check . && mypy
 python -m unittest discover -s tests -t .
 python -m blocklist.build --previous none --no-oracle   # writes dist/
