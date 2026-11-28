@@ -1,0 +1,93 @@
+name: Update lists
+
+# Builds every list daily, and whenever the builder or its configuration changes, and publishes
+# them as a GitHub release. Lists are release assets only; they are never committed to git.
+#
+# If any source is unreachable or a safety gate fails (see blocklist/gates.py), the run fails and
+# the previous release stays exactly as it was ("latest" keeps pointing at it). A run that finds
+# nothing changed publishes nothing. Every release carries a signed build-provenance attestation,
+# so a consumer can verify the files came from this workflow:
+#   gh attestation verify list.txt -R <owner>/<repo>
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "blocklist/**"
+      - "sources.txt"
+      - "allow.txt"
+      - "recommended-allow.txt"
+      - "never-block.txt"
+      - "reviewed-blocked.txt"
+      - ".github/workflows/update.yml"
+
+permissions:
+  contents: write # create releases
+  id-token: write # sign the attestation
+  attestations: write
+
+concurrency:
+  group: update-lists
+  cancel-in-progress: false
+
+env:
+  KEEP_RELEASES: 14 # older list releases are deleted so the release page stays small
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Tests
+        run: python -m unittest discover -s tests -t .
+
+      - name: Build the lists
+        run: python -m blocklist.build
+
+      - name: Did anything change?
+        id: changed
+        run: echo "value=$(jq -r .changed dist/stats.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Attest provenance
+        if: steps.changed.outputs.value == 'true'
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: |
+            dist/*.txt
+            dist/*.hosts
+            dist/*.domains
+            dist/*.rpz
+            dist/*.csv.gz
+            dist/SHA256SUMS
+
+      - name: Publish a release
+        if: steps.changed.outputs.value == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(date -u +%Y%m%d-%H%M%S)" # sortable and human-readable; the commit and checksum are in the notes
+          entries="$(jq -r '.lists.default.entries' dist/stats.json)"
+          notes="Automated build of $(date -u +%F): $entries entries in the default list (list.txt).
+          Built from commit ${GITHUB_SHA::7}; list.txt sha256 $(sha256sum dist/list.txt | cut -c1-16).
+          Checksums: SHA256SUMS. Verify provenance: gh attestation verify list.txt -R $GITHUB_REPOSITORY
+          Details: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+          gh release create "$tag" dist/*.txt dist/*.hosts dist/*.domains dist/*.rpz dist/*.csv.gz dist/SHA256SUMS dist/stats.json \
+            --title "Lists $(date -u +%F)" --notes "$notes" --latest
+
+      - name: Delete old releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 300 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | test("^([0-9]{8}-[0-9]{6}|list-[0-9.]+-[0-9]{4})$"))] | sort_by(.createdAt) | reverse | .['"$KEEP_RELEASES"':] | .[].tagName' |
+          while read -r t; do
+            gh release delete "$t" --cleanup-tag --yes
+          done

@@ -1,0 +1,11 @@
+# Keeps the pinned GitHub Actions current. One grouped pull request per week for review; nothing is
+# merged automatically, and a major-version bump is read before it is accepted.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

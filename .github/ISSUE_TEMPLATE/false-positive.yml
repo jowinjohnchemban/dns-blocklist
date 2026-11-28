@@ -1,0 +1,31 @@
+name: False positive (something legitimate is blocked)
+description: A site or app broke because a name in one of the lists is blocked.
+labels: [false-positive]
+body:
+  - type: input
+    id: domain
+    attributes:
+      label: Blocked domain
+      description: The exact name, for example `cdn.example.com`. Your resolver's query log shows it.
+    validations:
+      required: true
+  - type: dropdown
+    id: list
+    attributes:
+      label: Which list were you using?
+      options:
+        - list.txt (default)
+        - strict.txt
+        - ads
+        - malware
+        - trackers
+        - analytics
+    validations:
+      required: true
+  - type: textarea
+    id: breakage
+    attributes:
+      label: What stopped working?
+      description: The site or app, and what you saw. This decides whether the fix goes into allow.txt or recommended-allow.txt.
+    validations:
+      required: true
