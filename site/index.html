@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>dns-blocklist: DNS blocklists for ads, malware, trackers and analytics</title>
+  <meta name="description" content="Daily-built DNS blocklists for ads, malware, trackers and analytics. Deduplicated, checked against false positives, verifiable, in adblock, RPZ, hosts and plain formats.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="dns-blocklist">
+  <meta property="og:description" content="DNS blocklists for ads, malware, trackers and analytics, rebuilt daily and checked so they do not break the things you need.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E%3Cpath d='M16 5l9 4v7c0 5.5-3.8 9.4-9 11-5.2-1.6-9-5.5-9-11V9z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12 16l3 3 5-6' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="wrap bar">
+    <a class="brand" href="#top">dns-blocklist</a>
+    <div class="navlinks">
+      <a href="#lists">Lists</a>
+      <a href="#setup">Setup</a>
+      <a href="#safety">Safety</a>
+      <a href="#verify">Verify</a>
+      <a href="#sources">Sources</a>
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>DNS blocklists that don&rsquo;t break things</h1>
+    <p class="lead">Ads, malware, trackers and analytics, rebuilt every day from the best open sources,
+      deduplicated, and checked against false positives before anything is published. Use them in a
+      router, Pi-hole, AdGuard Home, Unbound, BIND or any DNS filter.</p>
+
+    <p class="badges">
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/update.yml"><img alt="Daily build status" src="https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/update.yml?label=daily%20build&amp;logo=githubactions&amp;logoColor=white"></a>
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/ci.yml"><img alt="Tests status" src="https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/ci.yml?label=tests&amp;logo=github"></a>
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/codeql.yml"><img alt="CodeQL status" src="https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/codeql.yml?label=CodeQL&amp;logo=github"></a>
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/jowinjohnchemban/dns-blocklist?label=release&amp;sort=date"></a>
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist/blob/main/LICENSE"><img alt="Licence GPL-3.0" src="https://img.shields.io/github/license/jowinjohnchemban/dns-blocklist"></a>
+      <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-brightgreen">
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/jowinjohnchemban/dns-blocklist?style=flat&amp;logo=github"></a>
+    </p>
+
+    <div class="getit">
+      <span class="getit-label">Default list &mdash; start here</span>
+      <div class="copyrow">
+        <code id="default-url">https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/list.txt</code>
+        <button type="button" class="copy" data-copy="default-url">Copy</button>
+      </div>
+    </div>
+
+    <dl class="stats" id="stats" aria-live="polite">
+      <div><dt>Default list</dt><dd data-stat="default">&ndash;</dd><span>entries</span></div>
+      <div><dt>Strict list</dt><dd data-stat="strict">&ndash;</dd><span>entries</span></div>
+      <div><dt>Sources</dt><dd data-stat="sources">&ndash;</dd><span>open lists merged</span></div>
+      <div><dt>Last build</dt><dd data-stat="built">&ndash;</dd><span id="built-ago">&nbsp;</span></div>
+    </dl>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section id="why">
+    <h2>Built to be safe to leave on</h2>
+    <div class="cards three">
+      <article class="card">
+        <h3>Fewer false positives</h3>
+        <p>Popular sites that end up blocked need a person&rsquo;s review, and independent public resolvers
+          (AdGuard DNS, Cloudflare, Quad9) give a second opinion on the rest. Essential infrastructure
+          (updates, push notifications, certificate checks, sign-in, payments) is protected by a gate.</p>
+      </article>
+      <article class="card">
+        <h3>Fails closed</h3>
+        <p>If a source is unreachable, shrinks sharply, or the list size swings, nothing is published and
+          the previous release stays current. A broken upstream can never wipe or poison your list.</p>
+      </article>
+      <article class="card">
+        <h3>Verifiable</h3>
+        <p>Lists live only in releases, never in git. Every release has checksums and a signed build
+          provenance attestation, built by a dependency-free Python program you can read in minutes.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="lists">
+    <h2>Choose a list</h2>
+    <p>Every URL always serves the newest release. Pick the <strong>default</strong> unless you know you
+      want something else.</p>
+    <div class="cards lists" id="list-cards">
+
+      <article class="card featured" data-key="default">
+        <header><h3>default</h3><span class="tag">recommended</span></header>
+        <p>Ads, malware and trackers. Services that apps depend on (deep links, tag-manager CDNs,
+          shared hosting) are left alone.</p>
+        <p class="count"><strong data-entries>&ndash;</strong> entries</p>
+        <div class="copyrow"><code id="u-default">https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/list.txt</code><button type="button" class="copy" data-copy="u-default">Copy</button></div>
+      </article>
+
+      <article class="card" data-key="strict">
+        <header><h3>strict</h3><span class="tag warn">may break things</span></header>
+        <p>Everything, including analytics and device telemetry. Maximum blocking; expect to allow-list now and then.</p>
+        <p class="count"><strong data-entries>&ndash;</strong> entries</p>
+        <div class="copyrow"><code id="u-strict">https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/strict.txt</code><button type="button" class="copy" data-copy="u-strict">Copy</button></div>
+      </article>
+
+      <article class="card" data-key="ads">
+        <header><h3>ads</h3></header>
+        <p>Advertising and pop-up ad networks only.</p>
+        <p class="count"><strong data-entries>&ndash;</strong> entries</p>
+        <div class="copyrow"><code id="u-ads">https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/ads.txt</code><button type="button" class="copy" data-copy="u-ads">Copy</button></div>
+      </article>
+
+      <article class="card" data-key="malware">
+        <header><h3>malware</h3></header>
+        <p>Malware, phishing and scam hosts, including threat-intelligence feeds.</p>
+        <p class="count"><strong data-entries>&ndash;</strong> entries</p>
+        <div class="copyrow"><code id="u-malware">https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/malware.txt</code><button type="button" class="copy" data-copy="u-malware">Copy</button></div>
+      </article>
+
+      <article class="card" data-key="trackers">
+        <header><h3>trackers</h3></header>
+        <p>Cross-site tracking and fingerprinting services.</p>
+        <p class="count"><strong data-entries>&ndash;</strong> entries</p>
+        <div class="copyrow"><code id="u-trackers">https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/trackers.txt</code><button type="button" class="copy" data-copy="u-trackers">Copy</button></div>
+      </article>
+
+      <article class="card" data-key="analytics">
+        <header><h3>analytics</h3></header>
+        <p>Analytics services and device telemetry (Samsung, Xiaomi, Roku, LG and similar).</p>
+        <p class="count"><strong data-entries>&ndash;</strong> entries</p>
+        <div class="copyrow"><code id="u-analytics">https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/analytics.txt</code><button type="button" class="copy" data-copy="u-analytics">Copy</button></div>
+      </article>
+    </div>
+
+    <h3>Formats</h3>
+    <p>Every list is published in four formats. Use the same name with a different suffix, for example
+      <code>list.rpz</code> or <code>ads.hosts</code>.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Suffix</th><th>Format</th><th>Used by</th><th>Subdomains of whole-domain rules</th></tr></thead>
+        <tbody>
+          <tr><td><code>.txt</code></td><td>Adblock syntax</td><td>AdGuard Home, adblock-syntax DNS filters, this project&rsquo;s router service</td><td>covered</td></tr>
+          <tr><td><code>.rpz</code></td><td>Response Policy Zone</td><td>BIND, Unbound, Knot Resolver, PowerDNS Recursor</td><td>covered</td></tr>
+          <tr><td><code>.hosts</code></td><td>Hosts file</td><td>Pi-hole, dnsmasq-style tools</td><td><strong>not</strong> covered</td></tr>
+          <tr><td><code>.domains</code></td><td>One name per line</td><td>Anything that takes a plain domain list</td><td><strong>not</strong> covered</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Hosts files and plain lists have no way to say &ldquo;and everything below it&rdquo;, so they list the
+      name itself only. Prefer <code>.txt</code> or <code>.rpz</code> where your software supports them.</p>
+
+    <h3>Rule meaning</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Line</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>||example.com^</code></td><td>Block <code>example.com</code> <strong>and all of its subdomains</strong>.</td></tr>
+          <tr><td><code>0.0.0.0 ads.example.com</code></td><td>Block <strong>that exact name only</strong>.</td></tr>
+          <tr><td><code>@@||example.com^</code></td><td>Exception: never block this name or its subdomains. Wins over everything else.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="setup">
+    <h2>Setup</h2>
+    <p>Use the default list URL from above. Pick your software:</p>
+
+    <details class="how" open>
+      <summary>AdGuard Home</summary>
+      <p>Filters &rarr; DNS blocklists &rarr; Add blocklist &rarr; Add a custom list. Paste the <code>.txt</code> URL.</p>
+    </details>
+    <details class="how">
+      <summary>Pi-hole</summary>
+      <p>Adlists &rarr; add the <code>.hosts</code> URL (for example <code>list.hosts</code>), then update gravity.
+        Pi-hole matches the names exactly, so subdomains of whole-domain rules are not covered.</p>
+    </details>
+    <details class="how">
+      <summary>Unbound</summary>
+      <p>Download <code>list.rpz</code> on a schedule, then:</p>
+<pre><code>rpz:
+    name: "dns-blocklist"
+    zonefile: "/etc/unbound/list.rpz"
+    rpz-log: yes</code></pre>
+    </details>
+    <details class="how">
+      <summary>BIND</summary>
+<pre><code>options { response-policy { zone "dns-blocklist"; }; };
+zone "dns-blocklist" { type primary; file "/etc/bind/list.rpz"; };</code></pre>
+    </details>
+    <details class="how">
+      <summary>Knot Resolver</summary>
+<pre><code>policy.add(policy.rpz(policy.DENY, '/etc/knot-resolver/list.rpz'))</code></pre>
+    </details>
+    <details class="how">
+      <summary>Blocky</summary>
+<pre><code>blocking:
+  denylists:
+    ads:
+      - https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/list.hosts</code></pre>
+    </details>
+    <details class="how">
+      <summary>A router or anything else</summary>
+      <p>Download the file on a timer (daily is enough) and reload your resolver. The builder runs at about 03:17 UTC.</p>
+    </details>
+  </section>
+
+  <section id="safety">
+    <h2>How a list gets published</h2>
+    <p>Every step must pass, or nothing is published and the previous release stays current.</p>
+    <ol class="pipeline">
+      <li><strong>Fetch</strong><span>Every source must download and parse. One failure stops the run.</span></li>
+      <li><strong>Clean</strong><span>Drop public suffixes (<code>co.uk</code> and friends) that sources list by mistake. Skip anything DNS cannot express rather than widen it.</span></li>
+      <li><strong>Merge</strong><span>Per category, then the default and strict lists; remove redundant entries without changing what is blocked; apply the allow lists.</span></li>
+      <li><strong>Gate</strong><span>Protected names unblocked &middot; no source shrinks sharply &middot; popular blocked names reviewed or confirmed by independent resolvers &middot; size is plausible &middot; the file parses back to exactly the checked rules.</span></li>
+      <li><strong>Publish</strong><span>Release with checksums and a signed provenance attestation. Only when something changed.</span></li>
+    </ol>
+    <p>The code is open: <a href="https://github.com/jowinjohnchemban/dns-blocklist/blob/main/blocklist/gates.py">gates.py</a>.
+      Decisions are recorded in plain files: <a href="https://github.com/jowinjohnchemban/dns-blocklist/blob/main/allow.txt">allow.txt</a>,
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist/blob/main/recommended-allow.txt">recommended-allow.txt</a>,
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist/blob/main/never-block.txt">never-block.txt</a>,
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist/blob/main/reviewed-blocked.txt">reviewed-blocked.txt</a>.</p>
+  </section>
+
+  <section id="verify">
+    <h2>Verify what you download</h2>
+<pre><code>sha256sum -c --ignore-missing SHA256SUMS
+gh attestation verify list.txt -R jowinjohnchemban/dns-blocklist</code></pre>
+    <p>The attestation proves the file was produced by this repository&rsquo;s workflow.</p>
+  </section>
+
+  <section id="sources">
+    <h2>Sources</h2>
+    <p>Every list is a compilation of the sources below, each under its own licence. Thank you to all of
+      their maintainers.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Category</th><th>Source</th><th class="num">Rules</th><th>Licence</th></tr></thead>
+        <tbody id="source-rows"><tr><td colspan="4" class="muted">Loading&hellip;</td></tr></tbody>
+      </table>
+    </div>
+    <p class="muted">Attribution notes: <a href="https://github.com/jowinjohnchemban/dns-blocklist/blob/main/ATTRIBUTION.md">ATTRIBUTION.md</a>.</p>
+  </section>
+
+  <section id="faq">
+    <h2>FAQ</h2>
+    <details class="how"><summary>A site or app stopped working. What do I do?</summary>
+      <p>Find the blocked name in your resolver&rsquo;s query log and
+        <a href="https://github.com/jowinjohnchemban/dns-blocklist/issues/new?template=false-positive.yml">open a false-positive issue</a>.
+        A confirmed fix reaches everyone at the next build. Meanwhile, allow-list the name locally.</p></details>
+    <details class="how"><summary>Why not just use one of the upstream lists?</summary>
+      <p>You can. This project merges several, removes duplicates, splits them by purpose, removes
+        known-bad entries, and refuses to publish a broken build, so one small file is enough.</p></details>
+    <details class="how"><summary>How often is it updated?</summary>
+      <p>Every day at about 03:17 UTC, and whenever the configuration changes. A release is only created when the content changed.</p></details>
+    <details class="how"><summary>Does it work with DNS-over-HTTPS in browsers?</summary>
+      <p>A browser using its own DoH provider bypasses your resolver, and so any list. Turn that off or point it at your resolver.</p></details>
+  </section>
+
+  <section id="licence">
+    <h2>Licence</h2>
+    <p>The code and the lists are <strong>GPL-3.0-or-later</strong>, because some sources are GPL-3.0. Each
+      source keeps its own licence and attribution. No warranty: blocklists are opinionated and occasionally
+      wrong, so keep an easy way to turn filtering off.</p>
+  </section>
+</main>
+
+<footer class="wrap muted">
+  <p>An independent open-source project &middot;
+    <a href="https://github.com/jowinjohnchemban/dns-blocklist">Source</a> &middot;
+    <a href="https://github.com/jowinjohnchemban/dns-blocklist/releases">Releases</a> &middot;
+    <a href="https://github.com/jowinjohnchemban/dns-blocklist/blob/main/SECURITY.md">Security</a> &middot;
+    <a href="https://github.com/jowinjohnchemban/dns-blocklist/blob/main/CONTRIBUTING.md">Contributing</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
