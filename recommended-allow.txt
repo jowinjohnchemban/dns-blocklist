@@ -1,0 +1,82 @@
+# Names removed from the DEFAULT list (list.txt) only. They stay in strict.txt and in the
+# category lists, where blocking is the point.
+#
+# Purpose: keep the default list from interrupting things people rely on. These services are
+# legitimately tracking-related, but real apps and sites break without them:
+#   - deep-link and attribution services (links in e-mails and apps open the wrong place or fail)
+#   - tag-manager CDNs (sites load their own essential code through them)
+#   - shared hosting infrastructure (blocking it blocks every customer site)
+# Like allow.txt, an entry also covers every subdomain. Add a name only for a concrete breakage,
+# and say what broke in the commit message.
+
+branch.io            # deep links used by many apps and e-mails
+appsflyer.com        # attribution / deep links
+adjust.com           # attribution / deep links
+singular.net         # attribution / deep links
+kochava.com          # attribution / deep links
+mparticle.com        # customer-data pipeline used by app back ends
+braze.com            # in-app messaging back end
+braze.eu             # in-app messaging back end
+tiqcdn.com           # tag-manager CDN: sites load their own code through it
+marketingcloudapis.com  # e-mail marketing platform links
+websitewelcome.com   # shared hosting infrastructure
+addthis.com          # share buttons embedded by sites
+optimizely.com       # A/B testing that some sites need to render
+crashlytics.com      # app crash reporting, breaks nothing visible but some apps wait on it
+app-measurement.com  # Firebase SDK endpoint some apps wait on at start-up
+mixpanel.com         # product analytics, same
+statcounter.com      # site counters
+evergage.com         # personalisation platform
+
+# Affiliate and redirect links (blocking them breaks click-throughs to shops), paywall, app-push and
+# marketing platforms that real sign-ins and links depend on, and survey panels.
+awin1.com
+prf.hn
+pxf.io
+shareasale.com
+go2cloud.org
+viglink.com
+skimresources.com
+impactradius-event.com
+piano.io
+marketo.com
+rs6.net
+appboy.com
+urbanairship.com
+swrve.com
+treasuredata.com
+matomo.cloud
+parsely.com
+abtasty.com
+exponea.com
+curalate.com
+stape.io
+drift-pixel.ai
+kampyle.com
+researchnow.com
+macromill.com
+
+# Telemetry and marketing endpoints that real pages and apps wait on: consent managers, video players,
+# paywalls, bot protection, e-mail links. Still blocked in strict.txt.
+cdn.cookielaw.org                         # consent manager CDN (OneTrust): pages hang or lose their consent banner
+geolocation.onetrust.com                  # consent manager (OneTrust)
+directory.cookieyes.com                   # consent manager (CookieYes)
+imasdk.googleapis.com                     # Google IMA SDK: video players fail to start when it is blocked
+entitlements.jwplayer.com                 # JW Player entitlements: video playback
+assets-jpcust.jwpsrv.com                  # JW Player assets: video playback
+cdn.tinypass.com                          # Piano paywall / sign-in
+api-sdk.datadome.co                       # DataDome bot protection: sites that use it stop loading
+js.hubspot.com                            # HubSpot forms and chat embedded by sites
+lptag.liveperson.net                      # LivePerson customer chat
+appsflyersdk.com                          # AppsFlyer SDK endpoints: app attribution and links
+p.typekit.net                             # Adobe Fonts ping
+monitor.azure.com                         # Azure monitoring endpoints used by Microsoft web apps
+logs.datadoghq.com                        # Datadog logging used by web apps
+flurry.com                                # app analytics some apps wait on
+klclick.com                               # Klaviyo e-mail click links: links in e-mails stop working
+xy.fbcdn.net                              # Facebook CDN hosts
+xz.fbcdn.net                              # Facebook CDN hosts
+prod.us-east-1.sonar.prime-video.amazon.dev# Prime Video playback telemetry
+logs.netflix.com                          # Netflix client logging
+forester.a2z.com                          # Amazon client metrics used by Prime Video and Alexa
+siteintercept.qualtrics.com               # Qualtrics feedback forms

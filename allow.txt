@@ -1,0 +1,38 @@
+# Domains that must never be blocked, one per line. An entry also covers every subdomain.
+#
+# Anything here is removed from the list, and an exception line is written where a broader rule
+# would otherwise still block it. Add a domain only after confirming it is a false positive, and
+# say why in the commit message so the decision can be reviewed later.
+#
+
+
+# Found by the popular-site review (reviewed-blocked.txt): blocked by a source but not ads, trackers
+# or telemetry, so blocking them is a false positive for a general-purpose list.
+gvt2.com        # Google download infrastructure (Chrome components, Play)
+mybluehost.me   # shared hosting domain: blocking it blocks every customer site beneath it
+stripchat.com   # a website, not an ad or tracking service
+kwai.com        # a social video app, not an ad or tracking service
+
+# Found by the second review (ranks 1,000-10,000, not blocked by any public resolver): ordinary
+# sites and services rather than ads, trackers or threats.
+com.com         # a general website
+joinhoney.com   # a browser shopping extension
+mywot.com       # a web-safety rating service
+camsoda.com     # an ordinary website
+ourdream.ai     # an ordinary website
+pcmax.jp        # an ordinary website
+emarketer.com   # a market-research publisher
+clck.ru         # a link shortener: links break when it is blocked
+
+# Found when Cisco Umbrella's ranking was added to the popular-name review: infrastructure and
+# ordinary sites, not ads or trackers.
+me.apple-dns.net                          # Apple Private Relay / iCloud infrastructure
+iphonesubmissions.apple.com               # Apple feedback submission
+iphonesubmissions.v.aaplimg.com           # Apple feedback submission
+radarsubmissions.apple.com                # Apple feedback submission
+radarsubmissions.apple.com.akadns.net     # Apple feedback submission
+dit.whatsapp.net                          # WhatsApp service host
+bybanking.com                             # an ordinary website
+aquila.it                                 # an ordinary website
+shiabank.com                              # an ordinary website
+temporary.site                            # an ordinary website
