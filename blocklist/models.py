@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from enum import Enum
 
@@ -104,6 +104,12 @@ class RuleSet:
 
         kept = RuleSet({d for d in self.exact if not allowed(d)}, {d for d in self.tree if not allowed(d)})
         return RuleSet(kept.exact, kept.tree, (a for a in allow if kept.covers(a)))
+
+    def keeping(self, predicate: Callable[[str], bool]) -> tuple[RuleSet, list[str]]:
+        """Keep only entries whose name satisfies ``predicate``; also return the names removed."""
+        removed = sorted(n for n in self.exact | self.tree if not predicate(n))
+        drop = set(removed)
+        return RuleSet(self.exact - drop, self.tree - drop, self.exceptions), removed
 
     def without(self, names: Iterable[str]) -> tuple[RuleSet, list[str]]:
         """Remove exact matches of ``names``; also return which of them were present."""

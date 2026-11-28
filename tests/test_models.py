@@ -39,6 +39,11 @@ class RuleSetTests(unittest.TestCase):
         cleaned, removed = merged.without({"b.com", "zzz.com"})
         self.assertEqual((removed, cleaned.tree), (["b.com"], frozenset()))
 
+    def test_keeping(self):
+        rules = RuleSet({"a.js", "b.com"}, {"c.png", "d.org"})
+        kept, removed = rules.keeping(lambda n: not n.endswith((".js", ".png")))
+        self.assertEqual((kept.exact, kept.tree, removed), ({"b.com"}, {"d.org"}, ["a.js", "c.png"]))
+
     def test_operations_do_not_mutate(self):
         original = RuleSet({"a.com"}, {"b.com"})
         original.pruned()

@@ -65,6 +65,7 @@ jobs:
             dist/*.hosts
             dist/*.domains
             dist/*.rpz
+            dist/*.csv.gz
             dist/SHA256SUMS
 
       - name: Publish a release
@@ -77,7 +78,7 @@ jobs:
           notes="Automated build of $(date -u +%F): $entries entries in the default list (list.txt).
           Checksums: SHA256SUMS. Verify provenance: gh attestation verify list.txt -R $GITHUB_REPOSITORY
           Details: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
-          gh release create "$tag" dist/*.txt dist/*.hosts dist/*.domains dist/*.rpz dist/SHA256SUMS dist/stats.json \
+          gh release create "$tag" dist/*.txt dist/*.hosts dist/*.domains dist/*.rpz dist/*.csv.gz dist/SHA256SUMS dist/stats.json \
             --title "Lists $(date -u +%F)" --notes "$notes" --latest
 
       - name: Delete old releases

@@ -14,6 +14,7 @@ The pipeline, one class per concern:
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -25,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from . import formats
+from .export import CsvExporter, Provenance
 from .gates import (
     BuildContext,
     Gate,
@@ -47,6 +49,8 @@ HOMEPAGE = f"https://{OWNER}.github.io/{NAME}/"
 USER_AGENT = f"dns-blocklist-builder (+https://github.com/{REPO})"
 TOP_SITES = 10_000  # popular names fetched per ranking
 REVIEW_BAND = 1_000  # of those, the most popular: if blocked, a person must have reviewed them
+CSV_KEY = "csv"  # extra output for integrators, see export.py
+CSV_SUFFIX = ".csv.gz"  # gzip keeps the large CSVs small; mtime is fixed so the checksum is stable
 DEFAULT = "default"  # the recommended list: safe for a household
 STRICT = "strict"  # everything, including analytics and telemetry
 
@@ -113,14 +117,20 @@ class Builder:
         sources = self._config.sources()
         allow = self._config.names("allow.txt")
 
-        by_category, source_stats = self._fetch_all(sources)
+        by_category, source_stats, fetched = self._fetch_all(sources)
         reference = ReferenceData(self._client)
-        by_category, dropped = self._drop_public_suffixes(by_category, reference.public_suffixes())
+        suffixes = reference.public_suffixes()
+        by_category, dropped = self._drop_public_suffixes(by_category, suffixes)
+        by_category, bad_tld = self._drop_unknown_tlds(by_category, suffixes)
 
         lists = self._assemble(sources, by_category, allow, self._config.names("recommended-allow.txt"))
         for published in lists.values():
             for fmt in formats.FORMATTERS:
                 published.rendered[fmt.key] = fmt.render(published.title, HOMEPAGE, published.sources, published.rules)
+
+        exporter = CsvExporter(Provenance(fetched), lists[DEFAULT].rules)
+        for published in lists.values():
+            published.rendered[CSV_KEY] = exporter.render(published.rules)
 
         top_sites, review_sites = self._popular_names(reference)
         ctx = BuildContext(
@@ -137,7 +147,7 @@ class Builder:
         for gate in self._gates():
             gate.check(ctx)
 
-        return self._write(out, ctx, dropped)
+        return self._write(out, ctx, dropped, bad_tld)
 
     @staticmethod
     def _popular_names(reference: ReferenceData) -> tuple[list[str], frozenset[str]]:
@@ -162,13 +172,15 @@ class Builder:
 
     # --- steps -------------------------------------------------------------------------------
 
-    def _fetch_all(self, sources: list[Source]) -> tuple[dict[Category, RuleSet], list[dict[str, Any]]]:
+    def _fetch_all(
+        self, sources: list[Source]
+    ) -> tuple[dict[Category, RuleSet], list[dict[str, Any]], list[tuple[Source, RuleSet]]]:
         by_category = {c: RuleSet() for c in Category}
         stats = []
-        fetched: list[RuleSet] = []
+        fetched: list[tuple[Source, RuleSet]] = []
         for src in sources:
             rules = self._fetcher.fetch(src)
-            fetched.append(rules)
+            fetched.append((src, rules))
             before = by_category[src.category]
             new = len((rules.exact | rules.tree) - before.exact - before.tree)
             by_category[src.category] = before.union(rules)
@@ -187,10 +199,10 @@ class Builder:
                 f"{src.category.value:<9} {src.name:<42} {len(rules.exact):>8} exact {len(rules.tree):>8} domain rules"
             )
         # How many names only this source provides: its real contribution, independent of order.
-        seen = Counter(name for rules in fetched for name in rules.exact | rules.tree)
-        for entry, rules in zip(stats, fetched, strict=True):
+        seen = Counter(name for _, rules in fetched for name in rules.exact | rules.tree)
+        for entry, (_, rules) in zip(stats, fetched, strict=True):
             entry["unique"] = sum(1 for name in rules.exact | rules.tree if seen[name] == 1)
-        return by_category, stats
+        return by_category, stats, fetched
 
     @staticmethod
     def _drop_public_suffixes(
@@ -205,6 +217,30 @@ class Builder:
         if dropped:
             print(f"dropped {len(dropped)} public suffixes listed by sources: {', '.join(sorted(dropped))}")
         return cleaned, sorted(dropped)
+
+    @staticmethod
+    def _drop_unknown_tlds(
+        by_category: dict[Category, RuleSet], suffixes: frozenset[str]
+    ) -> tuple[dict[Category, RuleSet], int]:
+        """Drop names whose last label is not a real top-level domain.
+
+        Filter lists contain file-name patterns (``-adobedatalayer_bridge.js``) that look like
+        domains. IDN TLDs appear in the Public Suffix List in Unicode, so ``xn--`` labels are kept.
+        """
+        tlds = {s for s in suffixes if "." not in s}
+
+        def real(name: str) -> bool:
+            tld = name.rsplit(".", 1)[-1]
+            return tld in tlds or tld.startswith("xn--")
+
+        cleaned = {}
+        removed: set[str] = set()
+        for category, rules in by_category.items():
+            cleaned[category], gone = rules.keeping(real)
+            removed.update(gone)
+        if removed:
+            print(f"dropped {len(removed)} names whose last label is not a real top-level domain")
+        return cleaned, len(removed)
 
     @staticmethod
     def _assemble(
@@ -259,7 +295,7 @@ class Builder:
         ]
 
     @staticmethod
-    def _write(out: Path, ctx: BuildContext, dropped: list[str]) -> Outputs:
+    def _write(out: Path, ctx: BuildContext, dropped: list[str], bad_tld: int) -> Outputs:
         out.mkdir(parents=True, exist_ok=True)
         files: dict[str, dict[str, Any]] = {}
         sums: list[str] = []
@@ -277,13 +313,17 @@ class Builder:
                 ],
                 "formats": {},
             }
-            for fmt in formats.FORMATTERS:
-                name = published.stem + fmt.suffix
-                text = published.rendered[fmt.key]
-                digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
-                (out / name).write_text(text, encoding="utf-8", newline="\n")
+            outputs = [(f.key, f.suffix) for f in formats.FORMATTERS] + [(CSV_KEY, CSV_SUFFIX)]
+            for fmt_key, suffix in outputs:
+                name = published.stem + suffix
+                text = published.rendered[fmt_key]
+                data = text.encode("utf-8")
+                if fmt_key == CSV_KEY:
+                    data = gzip.compress(data, compresslevel=9, mtime=0)
+                digest = hashlib.sha256(data).hexdigest()
+                (out / name).write_bytes(data)
                 sums.append(f"{digest}  {name}\n")
-                entry["formats"][fmt.key] = {"file": name, "size_bytes": len(text.encode("utf-8")), "sha256": digest}
+                entry["formats"][fmt_key] = {"file": name, "size_bytes": len(data), "sha256": digest}
             entry["changed"] = published.rendered[formats.REFERENCE.key] != ctx.previous_texts[key]
             changed = changed or entry["changed"]
             files[key] = entry
@@ -295,7 +335,7 @@ class Builder:
             "changed": changed,
             "lists": files,
             "sources": ctx.source_stats,
-            "validation": {"public_suffixes_dropped": dropped, **ctx.report},
+            "validation": {"public_suffixes_dropped": dropped, "unknown_tld_dropped": bad_tld, **ctx.report},
         }
         (out / "stats.json").write_text(json.dumps(stats, indent=2) + "\n", encoding="utf-8", newline="\n")
         return Outputs(changed, stats)

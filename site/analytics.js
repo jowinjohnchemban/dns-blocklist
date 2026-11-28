@@ -198,7 +198,7 @@
       var tr = el("tr");
       tr.appendChild(el("td", "", k));
       tr.appendChild(el("td", "num", fmt(lists[k].entries)));
-      ["adblock", "rpz", "hosts", "domains"].forEach(function (f) {
+      ["adblock", "rpz", "hosts", "domains", "csv"].forEach(function (f) {
         tr.appendChild(el("td", "num", lists[k].formats[f] ? human(lists[k].formats[f].size_bytes) : "–"));
       });
       fbody.appendChild(tr);

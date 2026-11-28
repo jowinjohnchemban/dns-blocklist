@@ -49,6 +49,9 @@ class ValidDomain(unittest.TestCase):
             "1.2.3.4",
             "ex ample.com",
             "exämple.com",
+            "-bad.example.com",
+            "bad-.example.com",
+            "ok.-bad.example.com",
             "a" * 254 + ".com",
             "a" * 64 + ".com",
         ]:

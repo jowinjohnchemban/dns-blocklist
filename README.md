@@ -42,8 +42,35 @@ Every list comes in four formats; replace `.txt` with the suffix. Download URL p
 | `.hosts` | hosts file (Pi-hole, dnsmasq-style tools) | **not** covered |
 | `.domains` | one name per line | **not** covered |
 
+| `.csv.gz` | CSV with categories, sources and a score, for systems that decide things | per row |
+
 Hosts files and plain lists cannot say "and everything below it", so they list the name itself only.
 Prefer `.txt` or `.rpz` wherever your software supports them.
+
+### CSV for integrations
+
+`list.csv.gz` and `strict.csv.gz` (and one per category) give each entry as a row, for SIEMs,
+threat-intelligence platforms and scripts. Gzipped, UTF-8, header row, comma-separated.
+
+| Column | Meaning |
+|---|---|
+| `domain` | the name |
+| `match` | `wildcard` (the name and all subdomains) or `exact` (that name only) |
+| `categories` | `;`-separated: `ads`, `malware`, `trackers`, `analytics`, `general` |
+| `sources` | `;`-separated upstream lists that contain it |
+| `source_count` | how many distinct upstream lists contain it |
+| `score` | 0-100: the base risk of the most serious category (malware 80, trackers 50, general 40, ads 35, analytics 30) plus 5 per extra agreeing source, capped at +20 |
+| `severity` | `high` (score 80+), `medium` (50+), else `low` |
+| `in_default` | `true` if the default list (`list.txt`) also blocks this entry |
+| `tld` | last label of the name |
+
+The score is explainable, not a probability: it ranks how serious the *category* is and how many sources
+agree. Upstream lists often republish each other, so agreement adds only a little. Severity describes the
+kind of threat (malware is high, advertising is low), not how sure the project is that blocking is right.
+
+```
+curl -sL https://github.com/jowinjohnchemban/dns-blocklist/releases/latest/download/strict.csv.gz | gunzip | head
+```
 
 ### Rule meaning
 

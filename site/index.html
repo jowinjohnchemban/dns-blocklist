@@ -151,11 +151,33 @@
           <tr><td><code>.rpz</code></td><td>Response Policy Zone</td><td>BIND, Unbound, Knot Resolver, PowerDNS Recursor</td><td>covered</td></tr>
           <tr><td><code>.hosts</code></td><td>Hosts file</td><td>Pi-hole, dnsmasq-style tools</td><td><strong>not</strong> covered</td></tr>
           <tr><td><code>.domains</code></td><td>One name per line</td><td>Anything that takes a plain domain list</td><td><strong>not</strong> covered</td></tr>
+          <tr><td><code>.csv.gz</code></td><td>CSV with categories, sources and a score</td><td>SIEMs, threat-intelligence platforms, scripts</td><td>per row (<code>match</code> column)</td></tr>
         </tbody>
       </table>
     </div>
     <p class="muted">Hosts files and plain lists have no way to say &ldquo;and everything below it&rdquo;, so they list the
       name itself only. Prefer <code>.txt</code> or <code>.rpz</code> where your software supports them.</p>
+
+    <h3 id="csv">CSV for integrations</h3>
+    <p>Every list is also published as a gzipped CSV, one row per entry, for systems that make decisions
+      from the data. For example <code>strict.csv.gz</code> or <code>list.csv.gz</code>.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Column</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td><code>domain</code></td><td>The name.</td></tr>
+          <tr><td><code>match</code></td><td><code>wildcard</code> (the name and all subdomains) or <code>exact</code> (that name only).</td></tr>
+          <tr><td><code>categories</code></td><td><code>;</code>-separated: ads, malware, trackers, analytics, general.</td></tr>
+          <tr><td><code>sources</code>, <code>source_count</code></td><td>Which upstream lists contain it, and how many.</td></tr>
+          <tr><td><code>score</code></td><td>0&ndash;100. Base risk of the most serious category (malware 80, trackers 50, general 40, ads 35, analytics 30) plus 5 per extra agreeing source, capped at +20.</td></tr>
+          <tr><td><code>severity</code></td><td><code>high</code> (80+), <code>medium</code> (50+), else <code>low</code>. The kind of threat, not the project&rsquo;s confidence.</td></tr>
+          <tr><td><code>in_default</code></td><td><code>true</code> if the default list also blocks the entry.</td></tr>
+          <tr><td><code>tld</code></td><td>Last label of the name.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">The score is explainable rather than a probability. Upstream lists often republish each
+      other, so agreement adds only a little.</p>
 
     <h3>Rule meaning</h3>
     <div class="table-scroll">

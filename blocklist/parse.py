@@ -41,8 +41,9 @@ class ListParser:
             return False
         if not cls._NAME.fullmatch(name):
             return False
-        if any(len(label) > cls._MAX_LABEL for label in name.split(".")):
-            return False
+        for label in name.split("."):
+            if len(label) > cls._MAX_LABEL or label[0] == "-" or label[-1] == "-":
+                return False  # over-long label, or one that cannot be a host name label
         return not cls._IPV4_LIKE.fullmatch(name)  # a bare IPv4 address is not a domain
 
     @classmethod
