@@ -73,9 +73,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="list-$(date -u +%Y.%m.%d-%H%M)"
+          tag="$(date -u +%Y%m%d-%H%M%S)" # sortable and human-readable; the commit and checksum are in the notes
           entries="$(jq -r '.lists.default.entries' dist/stats.json)"
           notes="Automated build of $(date -u +%F): $entries entries in the default list (list.txt).
+          Built from commit ${GITHUB_SHA::7}; list.txt sha256 $(sha256sum dist/list.txt | cut -c1-16).
           Checksums: SHA256SUMS. Verify provenance: gh attestation verify list.txt -R $GITHUB_REPOSITORY
           Details: https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
           gh release create "$tag" dist/*.txt dist/*.hosts dist/*.domains dist/*.rpz dist/*.csv.gz dist/SHA256SUMS dist/stats.json \
@@ -86,7 +87,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release list --limit 300 --json tagName,createdAt \
-            --jq '[.[] | select(.tagName | startswith("list-"))] | sort_by(.createdAt) | reverse | .['"$KEEP_RELEASES"':] | .[].tagName' |
+            --jq '[.[] | select(.tagName | test("^([0-9]{8}-[0-9]{6}|list-[0-9.]+-[0-9]{4})$"))] | sort_by(.createdAt) | reverse | .['"$KEEP_RELEASES"':] | .[].tagName' |
           while read -r t; do
             gh release delete "$t" --cleanup-tag --yes
           done
