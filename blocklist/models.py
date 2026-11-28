@@ -20,6 +20,11 @@ class Category(str, Enum):
     ANALYTICS = "analytics"
     GENERAL = "general"  # mixed-purpose source: feeds the default and strict lists only
 
+    @classmethod
+    def members(cls) -> list[Category]:
+        """Every category, in declaration order (explicit, so static analysers see a list)."""
+        return list(cls.__members__.values())
+
     @property
     def has_own_list(self) -> bool:
         return self is not Category.GENERAL

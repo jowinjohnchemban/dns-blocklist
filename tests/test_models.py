@@ -53,6 +53,9 @@ class RuleSetTests(unittest.TestCase):
 
 
 class CategoryTests(unittest.TestCase):
+    def test_members_lists_every_category_in_order(self):
+        self.assertEqual([c.value for c in Category.members()], ["ads", "malware", "trackers", "analytics", "general"])
+
     def test_own_list(self):
         self.assertFalse(Category.GENERAL.has_own_list)
         self.assertTrue(Category.ADS.has_own_list)

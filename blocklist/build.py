@@ -77,7 +77,7 @@ class Config:
             except ValueError:
                 raise SystemExit(f"{path.name}: unknown category {parts[0]!r} in {line!r}") from None
             out.append(Source(category, *parts[1:]))
-        for category in Category:
+        for category in Category.members():
             if category.has_own_list and not any(s.category is category for s in out):
                 raise SystemExit(f"{path.name} has no source for category {category.value!r}")
         return out
@@ -262,7 +262,7 @@ class Builder:
             return rules.pruned().with_allow(allow | exempt)
 
         lists = {}
-        for category in Category:
+        for category in Category.members():
             if category.has_own_list:
                 srcs = [s for s in sources if s.category is category]
                 lists[category.value] = PublishedList(
