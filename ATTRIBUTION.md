@@ -13,6 +13,11 @@ own licence. `sources.txt` is the authoritative list of what is fetched.
 | [AdGuard filters](https://github.com/AdguardTeam/AdguardFilters) | Tracking Protection filter | analytics | GPL-3.0 | Copyright AdGuard. Only plain domain rules are taken. |
 | [malware-filter / URLhaus filter](https://gitlab.com/malware-filter/urlhaus-filter) | `urlhaus-filter-hosts.txt` | malware | MIT (code); data from [abuse.ch URLhaus](https://urlhaus.abuse.ch/), CC0 | Copyright Ming Di Leom. Exact names only. |
 
+## Maintainers' own list
+
+`wildcard-block.txt` is maintained in this repository (GPL-3.0-or-later). Disconnect's tracker-protection list
+and public ad-network documentation were consulted when choosing entries; nothing is copied from them.
+
 ## Reference data (not redistributed)
 
 Used during the build only, to validate the lists; never included in them:

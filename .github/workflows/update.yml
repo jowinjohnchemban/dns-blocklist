@@ -20,6 +20,7 @@ on:
       - "sources.txt"
       - "allow.txt"
       - "recommended-allow.txt"
+      - "wildcard-block.txt"
       - "never-block.txt"
       - "reviewed-blocked.txt"
       - ".github/workflows/update.yml"

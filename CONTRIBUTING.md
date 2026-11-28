@@ -8,6 +8,8 @@ The fix is one of:
 - `allow.txt` when the name is plainly not an ad, tracker or threat; it is then unblocked in every list.
 - `recommended-allow.txt` when blocking is legitimate but too disruptive for the default list
   (`list.txt`); it stays in `strict.txt` and the category lists.
+- `wildcard-block.txt` when an ad network is only partly covered (for example `doubleclick.net` listed as an
+  exact name, so unlisted subdomains get through). Pure advertising infrastructure only, never whole company lists.
 - `reviewed-blocked.txt` when a popular name is blocked **on purpose** and a person has looked at it.
 
 Say what broke in the commit message: these files are the project's decision log.

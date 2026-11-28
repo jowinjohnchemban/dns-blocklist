@@ -51,6 +51,15 @@ TOP_SITES = 10_000  # popular names fetched per ranking
 REVIEW_BAND = 1_000  # of those, the most popular: if blocked, a person must have reviewed them
 CSV_KEY = "csv"  # extra output for integrators, see export.py
 CSV_SUFFIX = ".csv.gz"  # gzip keeps the large CSVs small; mtime is fixed so the checksum is stable
+# Names from wildcard-block.txt enter the pipeline as one more source, so provenance, statistics and the
+# CSV treat them like any other (see Builder._load).
+MAINTAINER_SOURCE = Source(
+    Category.ADS,
+    "dns-blocklist wildcard-block.txt",
+    f"https://github.com/{REPO}/blob/main/wildcard-block.txt",
+    "GPL-3.0-or-later",
+    f"https://github.com/{REPO}",
+)
 DEFAULT = "default"  # the recommended list: safe for a household
 STRICT = "strict"  # everything, including analytics and telemetry
 
@@ -115,9 +124,12 @@ class Builder:
 
     def run(self, out: Path) -> Outputs:
         sources = self._config.sources()
+        wildcard = self._config.names("wildcard-block.txt")
+        if wildcard:
+            sources = [*sources, MAINTAINER_SOURCE]
         allow = self._config.names("allow.txt")
 
-        by_category, source_stats, fetched = self._fetch_all(sources)
+        by_category, source_stats, fetched = self._fetch_all(sources, wildcard)
         reference = ReferenceData(self._client)
         suffixes = reference.public_suffixes()
         by_category, dropped = self._drop_public_suffixes(by_category, suffixes)
@@ -173,13 +185,13 @@ class Builder:
     # --- steps -------------------------------------------------------------------------------
 
     def _fetch_all(
-        self, sources: list[Source]
+        self, sources: list[Source], wildcard: frozenset[str] = frozenset()
     ) -> tuple[dict[Category, RuleSet], list[dict[str, Any]], list[tuple[Source, RuleSet]]]:
         by_category = {c: RuleSet() for c in Category}
         stats = []
         fetched: list[tuple[Source, RuleSet]] = []
         for src in sources:
-            rules = self._fetcher.fetch(src)
+            rules = self._load(src, wildcard)
             fetched.append((src, rules))
             before = by_category[src.category]
             new = len((rules.exact | rules.tree) - before.exact - before.tree)
@@ -203,6 +215,12 @@ class Builder:
         for entry, (_, rules) in zip(stats, fetched, strict=True):
             entry["unique"] = sum(1 for name in rules.exact | rules.tree if seen[name] == 1)
         return by_category, stats, fetched
+
+    def _load(self, source: Source, wildcard: frozenset[str]) -> RuleSet:
+        """The rules of one source: downloaded, or the maintainers' own wildcard list."""
+        if source is MAINTAINER_SOURCE:
+            return RuleSet((), wildcard)
+        return self._fetcher.fetch(source)
 
     @staticmethod
     def _drop_public_suffixes(

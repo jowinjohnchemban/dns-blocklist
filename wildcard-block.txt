@@ -1,0 +1,23 @@
+# Names that are pure advertising infrastructure and are blocked WITH all their subdomains.
+#
+# Why this file exists: some sources list a name as an exact entry only (a hosts-file line), and the
+# wildcard version of the same rule in browser-oriented lists carries options (like $third-party) that DNS
+# cannot express, so it is skipped rather than widened. For a domain that exists only to serve ads, that
+# leaves every unlisted subdomain unblocked. Names here close that gap, deliberately and one by one.
+#
+# Rules for adding a name (review before you add):
+#   - the registrable domain exists to serve or measure advertising, nothing else;
+#   - it is not on never-block.txt (the build fails if it would block a protected name);
+#   - do NOT copy whole company lists: Disconnect's "Amazon" advertising group, for instance, includes
+#     amazon.de and imdb.com, which a household needs. Pick infrastructure domains only.
+#
+# Reference: Disconnect's tracker-protection list (the one Firefox uses) and the public ad-network
+# documentation, consulted when choosing; entries are our own decisions and carry this file's licence.
+
+# Google advertising
+doubleclick.net      # DoubleClick / Google Ad Manager; only the apex and some hosts were listed
+googleadservices.com # Google Ads conversion and click tracking
+2mdn.net             # DoubleClick Rich Media creatives
+dartsearch.net       # DoubleClick Search
+teracent.com         # Google's acquired dynamic-ads technology
+googleadshost.net    # Google ad hosting
