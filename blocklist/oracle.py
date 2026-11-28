@@ -129,11 +129,12 @@ class DnsOracle:
     def usable_filters(self) -> dict[str, str]:
         """The filtering resolvers that passed the canary check today (computed once per run)."""
         if self._usable is None:
-            self._usable = {}
+            usable: dict[str, str] = {}  # built locally and assigned once: safe to call from threads
             for label, addr in self._filters.items():
                 answer = self._ask(addr, self.CANARY)
                 if answer is not None and answer[0] == 0 and answer[1] and not self.is_sinkholed(answer):
-                    self._usable[label] = addr
+                    usable[label] = addr
+            self._usable = usable
         return self._usable
 
     def verdicts(self, name: str) -> dict[str, bool] | None:
@@ -147,5 +148,6 @@ class DnsOracle:
         return {label: self.is_sinkholed(self._ask(addr, name)) for label, addr in filters.items()}
 
     def verdicts_many(self, names: list[str]) -> dict[str, dict[str, bool] | None]:
+        self.usable_filters()  # run the canary checks once, before the worker threads start
         with ThreadPoolExecutor(max_workers=self._workers) as pool:
             return dict(zip(names, pool.map(self.verdicts, names), strict=True))

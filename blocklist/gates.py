@@ -141,6 +141,7 @@ class PopularNamesGate(Gate):
             "reviewed": len(blocked) - len(unreviewed),
             "oracle_checked": len(lower) if self._oracle else 0,
             "suspects": len(suspects),
+            "resolvers": sorted(self._oracle.usable_filters()) if self._oracle else [],
         }
         pending = sorted(top | set(suspects))
         if pending:

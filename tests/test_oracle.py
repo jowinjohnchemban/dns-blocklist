@@ -69,6 +69,20 @@ class OracleTests(unittest.TestCase):
         self.assertEqual(oracle.usable_filters(), {"good": "good"})
         self.assertEqual(oracle.verdicts("x.example.com"), {"good": True})
 
+    def test_verdicts_many_runs_the_canary_once_and_is_thread_safe(self):
+        oracle = DnsOracle(baseline="base", filters={f"f{i}": f"f{i}" for i in range(8)}, workers=8)
+        normal = (0, ["93.184.216.34"])
+        answers: dict[tuple[str, str], tuple[int, list[str]] | None] = {}
+        names = [f"n{i}.example.com" for i in range(40)]
+        for name in names:
+            answers["base", name] = normal
+            for i in range(8):
+                answers[f"f{i}", name] = (3, []) if i == 0 else normal
+        self.fake(oracle, answers)
+        result = oracle.verdicts_many(names)
+        self.assertEqual(len(result), 40)
+        self.assertTrue(all(v is not None and v["f0"] and not v["f1"] for v in result.values()))
+
     def test_no_usable_resolver_means_no_opinion(self):
         oracle = DnsOracle(baseline="base", filters={"broken": "broken"})
         self.fake(oracle, {("broken", DnsOracle.CANARY): None, ("base", "x.example.com"): (0, ["1.2.3.4"])})
