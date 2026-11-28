@@ -119,6 +119,8 @@ class PopularNamesGate(Gate):
       resolver blocks it (a false-positive suspect). Dead names are harmless and are ignored.
     """
 
+    MIN_OPINIONS = 3  # resolvers that must actually answer before "nobody blocks it" means anything
+
     def __init__(self, oracle: DnsOracle | None = None) -> None:
         self._oracle = oracle
 
@@ -129,10 +131,16 @@ class PopularNamesGate(Gate):
         top = {n for n in unreviewed if n in ctx.review_sites}
 
         suspects: list[str] = []
+        inconclusive = 0
         lower = [n for n in unreviewed if n not in top]
         if self._oracle and lower:
             for name, verdict in self._oracle.verdicts_many(lower).items():
-                if verdict is not None and not any(verdict.values()):
+                if verdict is None:
+                    continue  # dead name: nothing to compare
+                answers = [v for v in verdict.values() if v is not None]
+                if len(answers) < self.MIN_OPINIONS:
+                    inconclusive += 1  # too few resolvers answered (timeouts, rate limits)
+                elif not any(answers):
                     suspects.append(name)
 
         ctx.report["popular"] = {
@@ -141,6 +149,7 @@ class PopularNamesGate(Gate):
             "reviewed": len(blocked) - len(unreviewed),
             "oracle_checked": len(lower) if self._oracle else 0,
             "suspects": len(suspects),
+            "inconclusive": inconclusive,
             "resolvers": sorted(self._oracle.usable_filters()) if self._oracle else [],
         }
         pending = sorted(top | set(suspects))

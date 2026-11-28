@@ -97,13 +97,22 @@ class Popular(unittest.TestCase):
 
     def test_lower_ranks_need_a_decision_only_when_no_resolver_agrees(self):
         rules = RuleSet((), {"c.com", "d.com"})
-        agree = FakeOracle({"c.com": {"x": True, "y": False}, "d.com": None})  # one agrees; the other is dead
+        agree = FakeOracle({"c.com": {"x": True, "y": False, "z": False}, "d.com": None})  # one agrees; d is dead
         self.gate(agree).check(context(rules, top_sites=self.TOP, review_sites=self.BAND))
-        lonely = FakeOracle({"c.com": {"x": False, "y": False}, "d.com": None})
+        lonely = FakeOracle({"c.com": {"x": False, "y": False, "z": False}, "d.com": None})
         with self.assertRaises(GateError) as err:
             self.gate(lonely).check(context(rules, top_sites=self.TOP, review_sites=self.BAND))
         self.assertIn("c.com", str(err.exception))
         self.assertNotIn("d.com", str(err.exception))
+
+    def test_timeouts_are_no_opinion_not_disagreement(self):
+        rules = RuleSet((), {"c.com"})
+        # Only two resolvers answered (both say "not blocked"): too few to call the name a suspect.
+        flaky = FakeOracle({"c.com": {"x": False, "y": False, "z": None, "w": None}})
+        ctx = context(rules, top_sites=self.TOP, review_sites=self.BAND)
+        self.gate(flaky).check(ctx)
+        self.assertEqual(ctx.report["popular"]["inconclusive"], 1)
+        self.assertEqual(ctx.report["popular"]["suspects"], 0)
 
     def test_allowed_names_are_not_blocked_names(self):
         ctx = context(RuleSet((), {"a.com"}), top_sites=self.TOP, review_sites=self.BAND, allow=frozenset({"a.com"}))

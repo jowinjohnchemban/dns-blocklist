@@ -83,6 +83,16 @@ class OracleTests(unittest.TestCase):
         self.assertEqual(len(result), 40)
         self.assertTrue(all(v is not None and v["f0"] and not v["f1"] for v in result.values()))
 
+    def test_a_silent_resolver_is_no_opinion(self):
+        oracle = DnsOracle(baseline="base", filters={"a": "a", "b": "b"})
+        normal = (0, ["93.184.216.34"])
+        self.fake(
+            oracle, {("base", "x.example.com"): normal, ("a", "x.example.com"): None, ("b", "x.example.com"): normal}
+        )
+        # both pass the canary, but "a" does not answer for this name: None, not False
+        oracle._usable = {"a": "a", "b": "b"}
+        self.assertEqual(oracle.verdicts("x.example.com"), {"a": None, "b": False})
+
     def test_no_usable_resolver_means_no_opinion(self):
         oracle = DnsOracle(baseline="base", filters={"broken": "broken"})
         self.fake(oracle, {("broken", DnsOracle.CANARY): None, ("base", "x.example.com"): (0, ["1.2.3.4"])})

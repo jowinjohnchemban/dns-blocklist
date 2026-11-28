@@ -53,7 +53,7 @@ class DnsOracle:
         filters: Mapping[str, str] | None = None,
         timeout: float = 3.0,
         tries: int = 2,
-        workers: int = 16,
+        workers: int = 8,  # modest: public resolvers rate-limit one address that asks too fast
     ) -> None:
         self._baseline = baseline
         self._filters = dict(self.DEFAULT_FILTERS if filters is None else filters)
@@ -137,7 +137,7 @@ class DnsOracle:
             self._usable = usable
         return self._usable
 
-    def verdicts(self, name: str) -> dict[str, bool] | None:
+    def verdicts(self, name: str) -> dict[str, bool | None] | None:
         """Which usable resolvers block ``name``. None when the name does not resolve normally
         (dead), or there is nothing to compare with: no usable resolver, or the unfiltered
         resolver could not be reached."""
@@ -145,9 +145,15 @@ class DnsOracle:
         base = self._ask(self._baseline, name)
         if not filters or base is None or base[0] != 0 or not base[1] or all(a == _SINKHOLE for a in base[1]):
             return None
-        return {label: self.is_sinkholed(self._ask(addr, name)) for label, addr in filters.items()}
+        return {label: self._opinion(addr, name) for label, addr in filters.items()}
 
-    def verdicts_many(self, names: list[str]) -> dict[str, dict[str, bool] | None]:
+    def _opinion(self, server: str, name: str) -> bool | None:
+        """True if ``server`` blocks ``name``, False if it answers normally, None if it did not answer
+        (a timeout or rate limit is no opinion, never agreement or disagreement)."""
+        answer = self._ask(server, name)
+        return None if answer is None else self.is_sinkholed(answer)
+
+    def verdicts_many(self, names: list[str]) -> dict[str, dict[str, bool | None] | None]:
         self.usable_filters()  # run the canary checks once, before the worker threads start
         with ThreadPoolExecutor(max_workers=self._workers) as pool:
             return dict(zip(names, pool.map(self.verdicts, names), strict=True))
