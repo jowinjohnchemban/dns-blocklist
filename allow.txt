@@ -23,3 +23,16 @@ ourdream.ai     # an ordinary website
 pcmax.jp        # an ordinary website
 emarketer.com   # a market-research publisher
 clck.ru         # a link shortener: links break when it is blocked
+
+# Found when Cisco Umbrella's ranking was added to the popular-name review: infrastructure and
+# ordinary sites, not ads or trackers.
+me.apple-dns.net                          # Apple Private Relay / iCloud infrastructure
+iphonesubmissions.apple.com               # Apple feedback submission
+iphonesubmissions.v.aaplimg.com           # Apple feedback submission
+radarsubmissions.apple.com                # Apple feedback submission
+radarsubmissions.apple.com.akadns.net     # Apple feedback submission
+dit.whatsapp.net                          # WhatsApp service host
+bybanking.com                             # an ordinary website
+aquila.it                                 # an ordinary website
+shiabank.com                              # an ordinary website
+temporary.site                            # an ordinary website

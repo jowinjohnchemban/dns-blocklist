@@ -55,3 +55,28 @@ drift-pixel.ai
 kampyle.com
 researchnow.com
 macromill.com
+
+# Telemetry and marketing endpoints that real pages and apps wait on: consent managers, video players,
+# paywalls, bot protection, e-mail links. Still blocked in strict.txt.
+cdn.cookielaw.org                         # consent manager CDN (OneTrust): pages hang or lose their consent banner
+geolocation.onetrust.com                  # consent manager (OneTrust)
+directory.cookieyes.com                   # consent manager (CookieYes)
+imasdk.googleapis.com                     # Google IMA SDK: video players fail to start when it is blocked
+entitlements.jwplayer.com                 # JW Player entitlements: video playback
+assets-jpcust.jwpsrv.com                  # JW Player assets: video playback
+cdn.tinypass.com                          # Piano paywall / sign-in
+api-sdk.datadome.co                       # DataDome bot protection: sites that use it stop loading
+js.hubspot.com                            # HubSpot forms and chat embedded by sites
+lptag.liveperson.net                      # LivePerson customer chat
+appsflyersdk.com                          # AppsFlyer SDK endpoints: app attribution and links
+p.typekit.net                             # Adobe Fonts ping
+monitor.azure.com                         # Azure monitoring endpoints used by Microsoft web apps
+logs.datadoghq.com                        # Datadog logging used by web apps
+flurry.com                                # app analytics some apps wait on
+klclick.com                               # Klaviyo e-mail click links: links in e-mails stop working
+xy.fbcdn.net                              # Facebook CDN hosts
+xz.fbcdn.net                              # Facebook CDN hosts
+prod.us-east-1.sonar.prime-video.amazon.dev# Prime Video playback telemetry
+logs.netflix.com                          # Netflix client logging
+forester.a2z.com                          # Amazon client metrics used by Prime Video and Alexa
+siteintercept.qualtrics.com               # Qualtrics feedback forms
