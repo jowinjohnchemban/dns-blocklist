@@ -50,7 +50,7 @@ class OracleTests(unittest.TestCase):
         normal = (0, ["93.184.216.34"])
         answers = {("base", "x.example.com"): normal, ("f1", "x.example.com"): (3, []), ("f2", "x.example.com"): normal}
         self.fake(oracle, answers)
-        self.assertEqual(oracle.verdicts("x.example.com"), {"f1": True, "f2": False})
+        self.assertEqual(oracle.verdicts("x.example.com"), {"f1": True})  # asking stops at the first block
         answers["base", "x.example.com"] = (3, [])  # a dead name: nothing to compare
         self.assertIsNone(oracle.verdicts("x.example.com"))
 
@@ -81,7 +81,7 @@ class OracleTests(unittest.TestCase):
         self.fake(oracle, answers)
         result = oracle.verdicts_many(names)
         self.assertEqual(len(result), 40)
-        self.assertTrue(all(v is not None and v["f0"] and not v["f1"] for v in result.values()))
+        self.assertTrue(all(v == {"f0": True} for v in result.values()))  # f0 blocks: no need to ask the rest
 
     def test_a_silent_resolver_is_no_opinion(self):
         oracle = DnsOracle(baseline="base", filters={"a": "a", "b": "b"})
@@ -92,6 +92,27 @@ class OracleTests(unittest.TestCase):
         # both pass the canary, but "a" does not answer for this name: None, not False
         oracle._usable = {"a": "a", "b": "b"}
         self.assertEqual(oracle.verdicts("x.example.com"), {"a": None, "b": False})
+
+    def test_a_resolver_that_keeps_going_silent_is_benched(self):
+        oracle = DnsOracle(baseline="base", filters={"quiet": "quiet", "ok": "ok"}, max_silent=3, workers=1)
+        normal = (0, ["93.184.216.34"])
+        asked: list[str] = []
+
+        def ask(server: str, name: str):
+            asked.append(server)
+            if name == DnsOracle.CANARY:
+                return normal
+            return None if server == "quiet" else normal
+
+        oracle._ask = ask  # type: ignore[method-assign]
+        oracle.verdicts_many([f"n{i}.example.com" for i in range(10)])
+        self.assertEqual(asked.count("quiet") - 1, 3)  # 1 canary ask, then benched after 3 silences
+        self.assertEqual(asked.count("ok") - 1, 10)  # the healthy resolver kept being asked (1 canary ask)
+
+    def test_the_time_budget_stops_the_questions(self):
+        oracle = DnsOracle(baseline="base", filters={"f": "f"}, budget_seconds=-1)  # already spent
+        oracle._ask = lambda server, name: (0, ["93.184.216.34"])  # type: ignore[method-assign]
+        self.assertEqual(oracle.verdicts_many(["a.example.com"]), {"a.example.com": {"f": None}})
 
     def test_no_usable_resolver_means_no_opinion(self):
         oracle = DnsOracle(baseline="base", filters={"broken": "broken"})

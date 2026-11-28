@@ -19,6 +19,8 @@ from __future__ import annotations
 import random
 import socket
 import struct
+import threading
+import time
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 
@@ -51,9 +53,11 @@ class DnsOracle:
         self,
         baseline: str = DEFAULT_BASELINE,
         filters: Mapping[str, str] | None = None,
-        timeout: float = 3.0,
-        tries: int = 2,
+        timeout: float = 2.0,
+        tries: int = 1,
         workers: int = 8,  # modest: public resolvers rate-limit one address that asks too fast
+        budget_seconds: float = 420.0,  # hard limit for a whole verdicts_many() run
+        max_silent: int = 20,  # consecutive silences after which a resolver is benched for the run
     ) -> None:
         self._baseline = baseline
         self._filters = dict(self.DEFAULT_FILTERS if filters is None else filters)
@@ -61,6 +65,11 @@ class DnsOracle:
         self._tries = tries
         self._workers = workers
         self._usable: dict[str, str] | None = None
+        self._budget = budget_seconds
+        self._max_silent = max_silent
+        self._deadline: float | None = None
+        self._silent: dict[str, int] = {}
+        self._lock = threading.Lock()
 
     # --- DNS wire format ---------------------------------------------------------------------
 
@@ -131,29 +140,55 @@ class DnsOracle:
         if self._usable is None:
             usable: dict[str, str] = {}  # built locally and assigned once: safe to call from threads
             for label, addr in self._filters.items():
-                answer = self._ask(addr, self.CANARY)
+                answer = self._ask(addr, self.CANARY) or self._ask(addr, self.CANARY)  # one retry
                 if answer is not None and answer[0] == 0 and answer[1] and not self.is_sinkholed(answer):
                     usable[label] = addr
             self._usable = usable
         return self._usable
 
-    def verdicts(self, name: str) -> dict[str, bool | None] | None:
-        """Which usable resolvers block ``name``. None when the name does not resolve normally
-        (dead), or there is nothing to compare with: no usable resolver, or the unfiltered
-        resolver could not be reached."""
-        filters = self.usable_filters()
-        base = self._ask(self._baseline, name)
-        if not filters or base is None or base[0] != 0 or not base[1] or all(a == _SINKHOLE for a in base[1]):
-            return None
-        return {label: self._opinion(addr, name) for label, addr in filters.items()}
+    def _spent(self) -> bool:
+        return self._deadline is not None and time.monotonic() > self._deadline
 
-    def _opinion(self, server: str, name: str) -> bool | None:
-        """True if ``server`` blocks ``name``, False if it answers normally, None if it did not answer
-        (a timeout or rate limit is no opinion, never agreement or disagreement)."""
-        answer = self._ask(server, name)
-        return None if answer is None else self.is_sinkholed(answer)
+    def _record(self, label: str, answered: bool) -> None:
+        with self._lock:
+            self._silent[label] = 0 if answered else self._silent.get(label, 0) + 1
+
+    def _benched(self, label: str) -> bool:
+        """A resolver that keeps going silent (rate limiting, outage) is left alone for the rest of the run
+        instead of making every remaining name wait for its timeout."""
+        with self._lock:
+            return self._silent.get(label, 0) >= self._max_silent
+
+    def verdicts(self, name: str) -> dict[str, bool | None] | None:
+        """What each usable resolver says about ``name``: True blocks it, False answers normally,
+        None gave no answer (a timeout, a rate limit, a benched resolver, or the time budget is spent).
+
+        Returns None when the name does not resolve normally (dead) or there is nothing to compare with
+        (no usable resolver, or the unfiltered resolver is silent). Asking stops at the first resolver
+        that blocks the name: one independent block is all the confirmation needed.
+        """
+        filters = self.usable_filters()
+        if not filters:
+            return None
+        if self._spent():
+            return dict.fromkeys(filters)  # out of time: no opinions
+        base = self._ask(self._baseline, name)
+        if base is None or base[0] != 0 or not base[1] or all(a == _SINKHOLE for a in base[1]):
+            return None
+        verdict: dict[str, bool | None] = {}
+        for label, addr in filters.items():
+            if self._benched(label) or self._spent():
+                verdict[label] = None
+                continue
+            answer = self._ask(addr, name)
+            self._record(label, answer is not None)
+            verdict[label] = None if answer is None else self.is_sinkholed(answer)
+            if verdict[label]:
+                break
+        return verdict
 
     def verdicts_many(self, names: list[str]) -> dict[str, dict[str, bool | None] | None]:
         self.usable_filters()  # run the canary checks once, before the worker threads start
+        self._deadline = time.monotonic() + self._budget
         with ThreadPoolExecutor(max_workers=self._workers) as pool:
             return dict(zip(names, pool.map(self.verdicts, names), strict=True))
