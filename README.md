@@ -1,13 +1,21 @@
 # dns-blocklist
 
-[![Update lists](https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/update.yml?label=daily%20build&logo=githubactions&logoColor=white)](https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/update.yml)
-[![CI](https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/ci.yml?label=tests&logo=github)](https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/ci.yml)
+[![Daily build](https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/update.yml?label=daily%20build&logo=githubactions&logoColor=white)](https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/update.yml)
+[![Tests](https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/ci.yml?label=tests%20%2B%20lint&logo=github)](https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/ci.yml)
 [![CodeQL](https://img.shields.io/github/actions/workflow/status/jowinjohnchemban/dns-blocklist/codeql.yml?label=CodeQL&logo=github)](https://github.com/jowinjohnchemban/dns-blocklist/actions/workflows/codeql.yml)
-[![Latest release](https://img.shields.io/github/v/release/jowinjohnchemban/dns-blocklist?label=release&sort=date)](https://github.com/jowinjohnchemban/dns-blocklist/releases/latest)
-[![Entries](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjowinjohnchemban.github.io%2Fdns-blocklist%2Fstats.json&query=%24.lists.default.entries&label=default%20list&suffix=%20entries&color=blue)](https://jowinjohnchemban.github.io/dns-blocklist/)
-[![Licence](https://img.shields.io/github/license/jowinjohnchemban/dns-blocklist)](LICENSE)
-[![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](pyproject.toml)
-[![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](pyproject.toml)
+[![Latest release](https://img.shields.io/github/v/release/jowinjohnchemban/dns-blocklist?label=release&sort=date&logo=github)](https://github.com/jowinjohnchemban/dns-blocklist/releases/latest)
+[![Provenance](https://img.shields.io/badge/provenance-attested-brightgreen?logo=githubactions&logoColor=white)](https://github.com/jowinjohnchemban/dns-blocklist/blob/main/SECURITY.md)
+[![Default list entries](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjowinjohnchemban.github.io%2Fdns-blocklist%2Fstats.json&query=%24.lists.default.entries&label=default%20list&color=blue&suffix=%20entries)](https://jowinjohnchemban.github.io/dns-blocklist/)
+[![Strict list entries](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjowinjohnchemban.github.io%2Fdns-blocklist%2Fstats.json&query=%24.lists.strict.entries&label=strict%20list&color=blueviolet&suffix=%20entries)](https://jowinjohnchemban.github.io/dns-blocklist/)
+[![Last build](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fjowinjohnchemban.github.io%2Fdns-blocklist%2Fstats.json&query=%24.generated&label=last%20build&color=informational)](https://jowinjohnchemban.github.io/dns-blocklist/analytics.html)
+[![Formats](https://img.shields.io/badge/formats-adblock%20%C2%B7%20rpz%20%C2%B7%20hosts%20%C2%B7%20domains%20%C2%B7%20csv-blue)](https://github.com/jowinjohnchemban/dns-blocklist#which-list)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue?logo=python&logoColor=white)](https://github.com/jowinjohnchemban/dns-blocklist/blob/main/pyproject.toml)
+[![Code style: ruff](https://img.shields.io/badge/lint-ruff-261230?logo=ruff&logoColor=white)](https://github.com/jowinjohnchemban/dns-blocklist/blob/main/pyproject.toml)
+[![Types: mypy strict](https://img.shields.io/badge/types-mypy%20strict-2a6db2)](https://github.com/jowinjohnchemban/dns-blocklist/blob/main/pyproject.toml)
+[![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)](https://github.com/jowinjohnchemban/dns-blocklist/blob/main/pyproject.toml)
+[![Licence](https://img.shields.io/github/license/jowinjohnchemban/dns-blocklist)](https://github.com/jowinjohnchemban/dns-blocklist/blob/main/LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/jowinjohnchemban/dns-blocklist?logo=git&logoColor=white)](https://github.com/jowinjohnchemban/dns-blocklist/commits/main)
+[![Stars](https://img.shields.io/github/stars/jowinjohnchemban/dns-blocklist?style=flat&logo=github)](https://github.com/jowinjohnchemban/dns-blocklist/stargazers)
 
 DNS blocklists for **ads, malware, trackers and analytics**, rebuilt every day from well-known open
 sources, deduplicated, checked against false positives, and published as GitHub releases. Use them in
