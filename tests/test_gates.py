@@ -113,6 +113,12 @@ class Popular(unittest.TestCase):
         self.gate(flaky).check(ctx)
         self.assertEqual(ctx.report["popular"]["inconclusive"], 1)
         self.assertEqual(ctx.report["popular"]["suspects"], 0)
+        self.assertEqual(ctx.report["popular"]["confirmed"], 0)
+
+    def test_one_block_confirms_even_when_asking_stopped_early(self):
+        ctx = context(RuleSet((), {"c.com"}), top_sites=self.TOP, review_sites=self.BAND)
+        self.gate(FakeOracle({"c.com": {"x": True}})).check(ctx)  # asking stopped at the first block
+        self.assertEqual((ctx.report["popular"]["confirmed"], ctx.report["popular"]["inconclusive"]), (1, 0))
 
     def test_allowed_names_are_not_blocked_names(self):
         ctx = context(RuleSet((), {"a.com"}), top_sites=self.TOP, review_sites=self.BAND, allow=frozenset({"a.com"}))

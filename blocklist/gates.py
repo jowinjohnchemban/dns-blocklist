@@ -132,13 +132,16 @@ class PopularNamesGate(Gate):
 
         suspects: list[str] = []
         inconclusive = 0
+        confirmed = 0
         lower = [n for n in unreviewed if n not in top]
         if self._oracle and lower:
             for name, verdict in self._oracle.verdicts_many(lower).items():
                 if verdict is None:
                     continue  # dead name: nothing to compare
                 answers = [v for v in verdict.values() if v is not None]
-                if len(answers) < self.MIN_OPINIONS:
+                if any(answers):
+                    confirmed += 1  # an independent resolver blocks it too
+                elif len(answers) < self.MIN_OPINIONS:
                     inconclusive += 1  # too few resolvers answered (timeouts, rate limits)
                 elif not any(answers):
                     suspects.append(name)
@@ -148,6 +151,7 @@ class PopularNamesGate(Gate):
             "blocked": len(blocked),
             "reviewed": len(blocked) - len(unreviewed),
             "oracle_checked": len(lower) if self._oracle else 0,
+            "confirmed": confirmed,
             "suspects": len(suspects),
             "inconclusive": inconclusive,
             "resolvers": sorted(self._oracle.usable_filters()) if self._oracle else [],
