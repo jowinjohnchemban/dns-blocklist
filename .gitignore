@@ -1,0 +1,9 @@
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+/dist/
+__pycache__/
+.ruff_cache/
+.mypy_cache/
+/site/stats.json

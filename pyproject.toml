@@ -1,0 +1,25 @@
+[project]
+name = "dns-blocklist"
+version = "1.0.0"
+description = "DNS blocklists for ads, malware, trackers and analytics, rebuilt daily from open sources."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "GPL-3.0-or-later" }
+dependencies = []  # standard library only, on purpose: nothing to audit or keep patched
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+# E/F/W: pycodestyle and pyflakes. I: imports. B: bugbear. UP: modern syntax. S: security.
+# SIM: simplifications. C4: comprehensions. RUF: ruff's own checks.
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "C4", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S311"]  # asserts and random are fine in tests
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+files = ["blocklist"]
