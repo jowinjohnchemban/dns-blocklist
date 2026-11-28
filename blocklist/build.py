@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import sys
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -164,8 +165,10 @@ class Builder:
     def _fetch_all(self, sources: list[Source]) -> tuple[dict[Category, RuleSet], list[dict[str, Any]]]:
         by_category = {c: RuleSet() for c in Category}
         stats = []
+        fetched: list[RuleSet] = []
         for src in sources:
             rules = self._fetcher.fetch(src)
+            fetched.append(rules)
             before = by_category[src.category]
             new = len((rules.exact | rules.tree) - before.exact - before.tree)
             by_category[src.category] = before.union(rules)
@@ -183,6 +186,10 @@ class Builder:
             print(
                 f"{src.category.value:<9} {src.name:<42} {len(rules.exact):>8} exact {len(rules.tree):>8} domain rules"
             )
+        # How many names only this source provides: its real contribution, independent of order.
+        seen = Counter(name for rules in fetched for name in rules.exact | rules.tree)
+        for entry, rules in zip(stats, fetched, strict=True):
+            entry["unique"] = sum(1 for name in rules.exact | rules.tree if seen[name] == 1)
         return by_category, stats
 
     @staticmethod
@@ -264,6 +271,10 @@ class Builder:
                 "domain_rules": len(rules.tree),
                 "exact_entries": len(rules.exact),
                 "exceptions": len(rules.exceptions),
+                "top_tlds": [
+                    {"tld": tld, "count": count}
+                    for tld, count in Counter(n.rsplit(".", 1)[-1] for n in rules.exact | rules.tree).most_common(12)
+                ],
                 "formats": {},
             }
             for fmt in formats.FORMATTERS:

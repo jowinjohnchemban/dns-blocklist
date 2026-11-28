@@ -1,7 +1,10 @@
 name: Pages
 
-# Publishes the static site in site/ to GitHub Pages. The site shows live numbers, so the latest
-# release's stats.json is copied next to it at deploy time (it is not stored in git).
+# Publishes the static site in site/ to GitHub Pages. The site shows live numbers and an analytics
+# dashboard, so at deploy time two data files are placed next to it (neither is stored in git):
+#   stats.json    the latest release's statistics
+#   history.json  a rolling history: the previous history is read from the live site, the newest
+#                 build and the recent workflow results are added (see blocklist/history.py)
 # Runs when the site changes, after each list update, and on demand.
 
 on:
@@ -9,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "blocklist/history.py"
       - ".github/workflows/pages.yml"
   workflow_run:
     workflows: ["Update lists"]
@@ -17,6 +21,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # list the recent workflow runs for the pipeline-health panel
   pages: write
   id-token: write
 
@@ -35,9 +40,20 @@ jobs:
 
       - name: Add the latest statistics
         run: |
-          # Missing before the first release; the page copes without it.
+          # Missing before the first release; the pages cope without it.
           curl -fsSL "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/stats.json" \
             -o site/stats.json || echo "no stats.json yet"
+
+      - name: Update the rolling history
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run list --workflow "Update lists" --limit 60 --json createdAt,conclusion,status,event > runs.json
+          python3 -m blocklist.history \
+            --stats site/stats.json \
+            --previous "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/history.json" \
+            --runs runs.json \
+            --out site/history.json
 
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

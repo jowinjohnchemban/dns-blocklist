@@ -116,3 +116,52 @@ details.how[open] summary { border-bottom: 1px solid var(--line); margin-bottom:
 .pipeline span { color: var(--muted); font-size: .95rem; }
 
 footer { padding: 2.5rem 16px 3.5rem; border-top: 1px solid var(--line); margin-top: 3rem; }
+
+/* ---- Analytics dashboard -------------------------------------------------------------------- */
+.soc { --c1: #2f81f7; --c2: #8957e5; --c3: #d29922; --c4: #f85149; --c5: #3fb950; --c6: #39c5cf; --panel: var(--bg-soft); }
+@media (prefers-color-scheme: dark) { .soc { --c1: #58a6ff; --c2: #bc8cff; --c3: #e3b341; --c4: #ff7b72; --c5: #56d364; --c6: #56d4dd; } }
+.socbar { padding-top: 1.6rem; }
+.socbar h1 { font-size: 1.7rem; margin-bottom: .6rem; }
+.statusline { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.pill { font: 700 .72rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .06em; padding: .2rem .6rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.pill.ok { color: var(--good); border-color: var(--good); }
+.pill.bad { color: var(--c4); border-color: var(--c4); }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .8rem; margin: 1rem 0; }
+.kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: .7rem .9rem; display: flex; flex-direction: column; }
+.kpi .k { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.kpi strong { font: 700 1.7rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.kpi .s { font-size: .78rem; color: var(--muted); }
+
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 1rem; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: .8rem 1.1rem 1rem; margin: 1rem 0; }
+.panel h2 { font-size: 1rem; margin: .2rem 0 .6rem; border: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.panel .muted { margin: .2rem 0 .6rem; }
+
+.bars { display: grid; gap: .45rem; }
+.bar-row { display: grid; grid-template-columns: minmax(6rem, 14rem) 1fr minmax(5rem, auto); align-items: center; gap: .6rem; font-size: .88rem; }
+.bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { background: var(--code-bg); border-radius: 4px; height: .8rem; overflow: hidden; display: block; }
+.bar-fill { display: block; height: 100%; border-radius: 4px; position: relative; }
+.bar-seg { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(0, 0, 0, .35); border-radius: 4px 0 0 4px; }
+.bar-value { font: .8rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--muted); text-align: right; white-space: nowrap; }
+.c1 { background: var(--c1); } .c2 { background: var(--c2); } .c3 { background: var(--c3); }
+.c4 { background: var(--c4); } .c5 { background: var(--c5); } .c6 { background: var(--c6); }
+
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .line { stroke-width: 2; }
+.chart .line.c1 { stroke: var(--c1); } .chart .line.c2 { stroke: var(--c2); } .chart .line.c3 { stroke: var(--c3); }
+.chart .line.c4 { stroke: var(--c4); } .chart .line.c5 { stroke: var(--c5); } .chart .line.c6 { stroke: var(--c6); }
+
+.legend { font-size: .8rem; color: var(--muted); margin: .6rem 0 0; }
+.sq { display: inline-block; width: .8rem; height: .8rem; border-radius: 2px; vertical-align: -1px; margin: 0 .15rem 0 .5rem; background: var(--line); }
+.sq.ok { background: var(--c5); } .sq.bad { background: var(--c4); } .sq.other { background: var(--muted); }
+.runs { display: flex; flex-wrap: wrap; gap: 4px; }
+.runs .sq { width: 1rem; height: 1rem; margin: 0; }
+
+table.tight td { padding: .35rem .5rem; font-size: .9rem; }
+.okcell { color: var(--good); font: 700 .8rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+select { font: inherit; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: .2rem .4rem; margin-left: .4rem; }
+.navlinks a[aria-current="page"] { color: var(--fg); font-weight: 600; }

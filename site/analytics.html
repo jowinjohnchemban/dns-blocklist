@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Analytics: dns-blocklist</title>
+  <meta name="description" content="Operational analytics for the dns-blocklist lists: size trends, source contribution, validation gates and pipeline health.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b5cad'/%3E%3Cpath d='M16 5l9 4v7c0 5.5-3.8 9.4-9 11-5.2-1.6-9-5.5-9-11V9z' fill='none' stroke='white' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M12 16l3 3 5-6' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="soc">
+<a class="skip" href="#main">Skip to content</a>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="wrap bar">
+    <a class="brand" href="./">dns-blocklist</a>
+    <div class="navlinks">
+      <a href="./">Overview</a>
+      <a href="analytics.html" aria-current="page">Analytics</a>
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist/actions">Pipeline</a>
+      <a href="https://github.com/jowinjohnchemban/dns-blocklist">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="wrap socbar">
+  <h1>Analytics</h1>
+  <div class="statusline" aria-live="polite">
+    <span class="pill" id="pipeline-pill">PIPELINE &middot; &hellip;</span>
+    <span class="pill" id="gates-pill">GATES &middot; &hellip;</span>
+    <span class="muted" id="built-line">Loading&hellip;</span>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+
+  <section aria-label="Key figures">
+    <div class="kpis" id="kpis">
+      <div class="kpi"><span class="k">Default list</span><strong data-kpi="default">&ndash;</strong><span class="s">entries</span></div>
+      <div class="kpi"><span class="k">Strict list</span><strong data-kpi="strict">&ndash;</strong><span class="s">entries</span></div>
+      <div class="kpi"><span class="k">Sources merged</span><strong data-kpi="sources">&ndash;</strong><span class="s">open lists</span></div>
+      <div class="kpi"><span class="k">Popular names blocked</span><strong data-kpi="popular">&ndash;</strong><span class="s" data-kpi-sub="popular">&nbsp;</span></div>
+      <div class="kpi"><span class="k">Review suspects</span><strong data-kpi="suspects">&ndash;</strong><span class="s">need a decision</span></div>
+      <div class="kpi"><span class="k">Second-opinion resolvers</span><strong data-kpi="resolvers">&ndash;</strong><span class="s">passed the canary</span></div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Size over time</h2>
+      <div id="trend" class="chart"></div>
+      <p class="muted" id="trend-note"></p>
+    </section>
+
+    <section class="panel">
+      <h2>List composition</h2>
+      <p class="muted">Category lists overlap, so they do not sum to the strict list.</p>
+      <div id="composition" class="bars"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Source contribution</h2>
+    <p class="muted">Total rules per source, and the share that <em>only</em> that source provides.</p>
+    <div id="sources" class="bars"></div>
+  </section>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Rule types</h2>
+      <p class="muted">Whole-domain rules block subdomains too; exact entries block only the name.</p>
+      <div id="ruletypes" class="bars"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Top TLDs</h2>
+      <label class="muted" for="tld-list">List
+        <select id="tld-list"></select>
+      </label>
+      <div id="tlds" class="bars"></div>
+    </section>
+  </div>
+
+  <div class="grid2">
+    <section class="panel">
+      <h2>Validation gates</h2>
+      <table class="tight" id="gates"><tbody></tbody></table>
+    </section>
+
+    <section class="panel">
+      <h2>Pipeline health</h2>
+      <p class="muted" id="runs-note"></p>
+      <div id="runs" class="runs" role="img" aria-label="Recent pipeline runs"></div>
+      <p class="legend"><span class="sq ok"></span> success <span class="sq bad"></span> failed <span class="sq other"></span> other</p>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Published files</h2>
+    <div class="table-scroll">
+      <table id="files">
+        <thead><tr><th>List</th><th class="num">Entries</th><th class="num">.txt</th><th class="num">.rpz</th><th class="num">.hosts</th><th class="num">.domains</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <noscript><p class="muted">This page draws its charts with JavaScript from <code>stats.json</code> and <code>history.json</code>.</p></noscript>
+</main>
+
+<footer class="wrap muted">
+  <p>Data comes from each build&rsquo;s <code>stats.json</code> and a rolling <code>history.json</code> kept on this site.
+    A failed build publishes nothing, so a red square never means a bad list went out.</p>
+</footer>
+<script src="analytics.js"></script>
+</body>
+</html>
