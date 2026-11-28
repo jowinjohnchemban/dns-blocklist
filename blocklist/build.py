@@ -44,7 +44,8 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "jowinjohnchemban/dns-blocklist")
 OWNER, _, NAME = REPO.partition("/")
 HOMEPAGE = f"https://{OWNER}.github.io/{NAME}/"
 USER_AGENT = f"dns-blocklist-builder (+https://github.com/{REPO})"
-TOP_SITES = 10_000  # popularity names fetched; the top 1,000 need review, the rest an oracle check
+TOP_SITES = 10_000  # popular names fetched per ranking
+REVIEW_BAND = 1_000  # of those, the most popular: if blocked, a person must have reviewed them
 DEFAULT = "default"  # the recommended list: safe for a household
 STRICT = "strict"  # everything, including analytics and telemetry
 
@@ -120,13 +121,15 @@ class Builder:
             for fmt in formats.FORMATTERS:
                 published.rendered[fmt.key] = fmt.render(published.title, HOMEPAGE, published.sources, published.rules)
 
+        top_sites, review_sites = self._popular_names(reference)
         ctx = BuildContext(
             lists=lists,
             allow=allow,
             never=self._config.names("never-block.txt"),
             reviewed=self._config.names("reviewed-blocked.txt"),
             source_stats=source_stats,
-            top_sites=reference.top_sites(TOP_SITES),
+            top_sites=top_sites,
+            review_sites=review_sites,
             previous_texts={k: self._history.text(p.stem + formats.REFERENCE.suffix) or "" for k, p in lists.items()},
             previous_stats=self._history.stats(),
         )
@@ -134,6 +137,27 @@ class Builder:
             gate.check(ctx)
 
         return self._write(out, ctx, dropped)
+
+    @staticmethod
+    def _popular_names(reference: ReferenceData) -> tuple[list[str], frozenset[str]]:
+        """Names worth a second look: Tranco (a blend of several rankings) plus Cisco Umbrella
+        (real DNS traffic). The most popular of each must be reviewed; the rest get an oracle check."""
+        rankings = [reference.top_sites(TOP_SITES)]
+        umbrella = reference.umbrella_top(TOP_SITES)
+        if umbrella is None:
+            print("warning: Cisco Umbrella ranking unavailable today; using Tranco only")
+        else:
+            rankings.append(umbrella)
+        ordered: list[str] = []
+        seen: set[str] = set()
+        for rank in range(TOP_SITES):  # interleave so neither ranking dominates
+            for ranking in rankings:
+                name = ranking[rank]
+                if ListParser.valid_domain(name) and name not in seen:
+                    seen.add(name)
+                    ordered.append(name)
+        review = frozenset(n for ranking in rankings for n in ranking[:REVIEW_BAND] if ListParser.valid_domain(n))
+        return ordered, review
 
     # --- steps -------------------------------------------------------------------------------
 

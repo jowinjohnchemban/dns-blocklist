@@ -21,6 +21,7 @@ def context(rules: RuleSet, **overrides) -> BuildContext:
         "reviewed": frozenset(),
         "source_stats": [],
         "top_sites": [],
+        "review_sites": frozenset(),
         "previous_texts": {},
         "previous_stats": None,
     }
@@ -79,29 +80,30 @@ class FakeOracle:
 
 class Popular(unittest.TestCase):
     TOP: ClassVar = ["a.com", "b.com", "c.com", "d.com"]
+    BAND: ClassVar = frozenset({"a.com", "b.com"})  # the names that must always be reviewed
 
     @staticmethod
     def gate(oracle=None) -> PopularNamesGate:
-        return PopularNamesGate(review_band=2, oracle=oracle)
+        return PopularNamesGate(oracle=oracle)
 
     def test_top_band_needs_review(self):
         rules = RuleSet((), {"a.com"})
         with self.assertRaises(GateError):
-            self.gate().check(context(rules, top_sites=self.TOP))
-        self.gate().check(context(rules, top_sites=self.TOP, reviewed=frozenset({"a.com"})))
+            self.gate().check(context(rules, top_sites=self.TOP, review_sites=self.BAND))
+        self.gate().check(context(rules, top_sites=self.TOP, review_sites=self.BAND, reviewed=frozenset({"a.com"})))
 
     def test_lower_ranks_need_a_decision_only_when_no_resolver_agrees(self):
         rules = RuleSet((), {"c.com", "d.com"})
         agree = FakeOracle({"c.com": {"x": True, "y": False}, "d.com": None})  # one agrees; the other is dead
-        self.gate(agree).check(context(rules, top_sites=self.TOP))
+        self.gate(agree).check(context(rules, top_sites=self.TOP, review_sites=self.BAND))
         lonely = FakeOracle({"c.com": {"x": False, "y": False}, "d.com": None})
         with self.assertRaises(GateError) as err:
-            self.gate(lonely).check(context(rules, top_sites=self.TOP))
+            self.gate(lonely).check(context(rules, top_sites=self.TOP, review_sites=self.BAND))
         self.assertIn("c.com", str(err.exception))
         self.assertNotIn("d.com", str(err.exception))
 
     def test_allowed_names_are_not_blocked_names(self):
-        ctx = context(RuleSet((), {"a.com"}), top_sites=self.TOP, allow=frozenset({"a.com"}))
+        ctx = context(RuleSet((), {"a.com"}), top_sites=self.TOP, review_sites=self.BAND, allow=frozenset({"a.com"}))
         self.gate().check(ctx)
 
 

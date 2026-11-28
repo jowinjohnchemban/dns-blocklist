@@ -62,8 +62,9 @@ A list that breaks things gets turned off. Besides the usual deduplication, ever
 - **refuses to publish** if any name in `never-block.txt` (operating-system updates, push notifications,
   certificate checks, time servers, payments, sign-in, package registries, popular sites) would be blocked;
 - **makes a person review** every popular site (top 1,000 of the [Tranco](https://tranco-list.eu/)
-  ranking) that ends up blocked, and for ranks 1,000-10,000 asks independent public resolvers (AdGuard
-  DNS, Cloudflare, Quad9): a live, popular name that none of them blocks needs a decision before it ships;
+  and Cisco Umbrella rankings) that ends up blocked, and for ranks 1,000-10,000 asks free filtering
+  resolvers run by established operators (AdGuard DNS, Control D, Cloudflare, Quad9, CleanBrowsing, Comodo,
+  DNS0.eu, Cisco OpenDNS): a live, popular name that none of them blocks needs a decision before it ships;
 - **keeps the default list lighter**: analytics and telemetry are only in `strict.txt`, and services that
   apps depend on (deep links, tag-manager CDNs, shared hosting) are listed in `recommended-allow.txt`;
 - **fails closed**: if any source is unreachable or shrinks sharply, or the size swings, nothing is

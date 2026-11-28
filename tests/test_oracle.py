@@ -33,12 +33,45 @@ class OracleTests(unittest.TestCase):
         self.assertFalse(DnsOracle.is_sinkholed((0, [])))
         self.assertFalse(DnsOracle.is_sinkholed(None))  # no answer is no opinion
 
+    @staticmethod
+    def fake(oracle: DnsOracle, answers: dict[tuple[str, str], tuple[int, list[str]] | None]) -> None:
+        """Replace the network: answers are keyed by (server, name); the canary resolves everywhere."""
+        normal = (0, ["93.184.216.34"])
+
+        def ask(server: str, name: str) -> tuple[int, list[str]] | None:
+            if name == DnsOracle.CANARY:
+                return answers.get((server, name), normal)
+            return answers[server, name]
+
+        oracle._ask = ask  # type: ignore[method-assign]
+
     def test_verdicts_use_the_baseline_first(self):
         oracle = DnsOracle(baseline="base", filters={"f1": "f1", "f2": "f2"})
-        answers = {"base": (0, ["93.184.216.34"]), "f1": (3, []), "f2": (0, ["93.184.216.34"])}
-        oracle._ask = lambda server, name: answers[server]  # type: ignore[method-assign]
+        normal = (0, ["93.184.216.34"])
+        answers = {("base", "x.example.com"): normal, ("f1", "x.example.com"): (3, []), ("f2", "x.example.com"): normal}
+        self.fake(oracle, answers)
         self.assertEqual(oracle.verdicts("x.example.com"), {"f1": True, "f2": False})
-        answers["base"] = (3, [])  # a dead name: nothing to compare
+        answers["base", "x.example.com"] = (3, [])  # a dead name: nothing to compare
+        self.assertIsNone(oracle.verdicts("x.example.com"))
+
+    def test_resolver_failing_the_canary_is_ignored(self):
+        oracle = DnsOracle(baseline="base", filters={"good": "good", "broken": "broken", "silent": "silent"})
+        normal = (0, ["93.184.216.34"])
+        self.fake(
+            oracle,
+            {
+                ("broken", DnsOracle.CANARY): (3, []),  # refuses even example.com: not a usable resolver
+                ("silent", DnsOracle.CANARY): None,  # no answer at all
+                ("base", "x.example.com"): normal,
+                ("good", "x.example.com"): (3, []),
+            },
+        )
+        self.assertEqual(oracle.usable_filters(), {"good": "good"})
+        self.assertEqual(oracle.verdicts("x.example.com"), {"good": True})
+
+    def test_no_usable_resolver_means_no_opinion(self):
+        oracle = DnsOracle(baseline="base", filters={"broken": "broken"})
+        self.fake(oracle, {("broken", DnsOracle.CANARY): None, ("base", "x.example.com"): (0, ["1.2.3.4"])})
         self.assertIsNone(oracle.verdicts("x.example.com"))
 
 

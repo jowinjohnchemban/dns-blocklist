@@ -42,7 +42,8 @@ class BuildContext:
     never: frozenset[str]
     reviewed: frozenset[str]
     source_stats: list[dict[str, Any]]
-    top_sites: list[str]
+    top_sites: list[str]  # popular names to look at (ranks up to a few thousand)
+    review_sites: frozenset[str]  # the most popular names: a person must review these if blocked
     previous_texts: dict[str, str]  # list key -> previous reference-format text ("" if none)
     previous_stats: dict[str, Any] | None
     report: dict[str, Any] = field(default_factory=dict)  # gates may record facts here (goes to stats.json)
@@ -118,16 +119,14 @@ class PopularNamesGate(Gate):
       resolver blocks it (a false-positive suspect). Dead names are harmless and are ignored.
     """
 
-    def __init__(self, review_band: int = 1000, oracle: DnsOracle | None = None) -> None:
-        self._band = review_band
+    def __init__(self, oracle: DnsOracle | None = None) -> None:
         self._oracle = oracle
 
     def check(self, ctx: BuildContext) -> None:
         strict = ctx.lists["strict"].rules
         blocked = [n for n in ctx.top_sites if strict.blocks(n, ctx.allow)]
         unreviewed = [n for n in blocked if n not in ctx.reviewed]
-        band = set(ctx.top_sites[: self._band])
-        top = {n for n in unreviewed if n in band}
+        top = {n for n in unreviewed if n in ctx.review_sites}
 
         suspects: list[str] = []
         lower = [n for n in unreviewed if n not in top]

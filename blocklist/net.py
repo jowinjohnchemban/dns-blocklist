@@ -75,6 +75,9 @@ class ReferenceData:
 
     PSL_URL = "https://publicsuffix.org/list/public_suffix_list.dat"
     TRANCO_URL = "https://tranco-list.eu/top-1m.csv.zip"
+    # Cisco Umbrella's free popularity list, built from real DNS traffic (so it also ranks the
+    # subdomains and tracker hosts that matter to a DNS filter). Supplementary: see umbrella_top.
+    UMBRELLA_URL = "https://s3-us-west-1.amazonaws.com/umbrella-static/top-1m.csv.zip"
 
     def __init__(self, client: HttpClient) -> None:
         self._client = client
@@ -83,7 +86,18 @@ class ReferenceData:
         return self.parse_public_suffixes(self._client.get_with_retries(self.PSL_URL).decode("utf-8"))
 
     def top_sites(self, count: int) -> list[str]:
-        raw = self._client.get_with_retries(self.TRANCO_URL)
+        return self._ranking(self.TRANCO_URL, count)
+
+    def umbrella_top(self, count: int) -> list[str] | None:
+        """Cisco Umbrella's ranking, or None if it cannot be fetched. It only adds names to review,
+        so its absence weakens the check slightly but must never stop a build."""
+        try:
+            return self._ranking(self.UMBRELLA_URL, count)
+        except Exception:  # supplementary data: any failure means "not available today"
+            return None
+
+    def _ranking(self, url: str, count: int) -> list[str]:
+        raw = self._client.get_with_retries(url)
         with zipfile.ZipFile(io.BytesIO(raw)) as archive:
             return self.parse_tranco(archive.read(archive.namelist()[0]).decode("utf-8"), count)
 

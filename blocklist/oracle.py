@@ -30,13 +30,22 @@ _SINKHOLE = "0.0.0.0"  # noqa: S104  a DNS answer, not a bind address
 class DnsOracle:
     """Asks an unfiltered baseline resolver and several filtering resolvers about names."""
 
-    # Different curation on purpose: AdGuard (ads, trackers), Cloudflare and Quad9 (malware).
+    # Free filtering resolvers run by established operators, with different curation on purpose:
+    # AdGuard and Control D (ads, trackers, malware), Cloudflare, Quad9, CleanBrowsing, Comodo,
+    # DNS0.eu and Cisco OpenDNS (malware and phishing). A resolver that does not pass the canary
+    # check below is ignored for that run, so a wrong or retired address does no harm.
     DEFAULT_BASELINE = "1.1.1.1"
     DEFAULT_FILTERS: Mapping[str, str] = {
         "adguard": "94.140.14.14",
+        "controld": "76.76.2.2",
         "cloudflare-security": "1.1.1.2",
         "quad9": "9.9.9.9",
+        "cleanbrowsing-security": "185.228.168.9",
+        "comodo": "8.26.56.26",
+        "dns0": "193.110.81.0",
+        "opendns": "208.67.222.222",
     }
+    CANARY = "example.com"  # must resolve normally through any usable resolver
 
     def __init__(
         self,
@@ -51,6 +60,7 @@ class DnsOracle:
         self._timeout = timeout
         self._tries = tries
         self._workers = workers
+        self._usable: dict[str, str] | None = None
 
     # --- DNS wire format ---------------------------------------------------------------------
 
@@ -116,13 +126,25 @@ class DnsOracle:
         rcode, addrs = answer
         return rcode == _NXDOMAIN or (rcode == 0 and bool(addrs) and all(a == _SINKHOLE for a in addrs))
 
+    def usable_filters(self) -> dict[str, str]:
+        """The filtering resolvers that passed the canary check today (computed once per run)."""
+        if self._usable is None:
+            self._usable = {}
+            for label, addr in self._filters.items():
+                answer = self._ask(addr, self.CANARY)
+                if answer is not None and answer[0] == 0 and answer[1] and not self.is_sinkholed(answer):
+                    self._usable[label] = addr
+        return self._usable
+
     def verdicts(self, name: str) -> dict[str, bool] | None:
-        """Which resolvers block ``name``. None when the name does not resolve normally (dead), or
-        the unfiltered resolver could not be reached: there is nothing to compare."""
+        """Which usable resolvers block ``name``. None when the name does not resolve normally
+        (dead), or there is nothing to compare with: no usable resolver, or the unfiltered
+        resolver could not be reached."""
+        filters = self.usable_filters()
         base = self._ask(self._baseline, name)
-        if base is None or base[0] != 0 or not base[1] or all(a == _SINKHOLE for a in base[1]):
+        if not filters or base is None or base[0] != 0 or not base[1] or all(a == _SINKHOLE for a in base[1]):
             return None
-        return {label: self.is_sinkholed(self._ask(addr, name)) for label, addr in self._filters.items()}
+        return {label: self.is_sinkholed(self._ask(addr, name)) for label, addr in filters.items()}
 
     def verdicts_many(self, names: list[str]) -> dict[str, dict[str, bool] | None]:
         with ThreadPoolExecutor(max_workers=self._workers) as pool:

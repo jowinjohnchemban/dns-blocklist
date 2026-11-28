@@ -18,8 +18,12 @@ own licence. `sources.txt` is the authoritative list of what is fetched.
 Used during the build only, to validate the lists; never included in them:
 
 - [Public Suffix List](https://publicsuffix.org/) (MPL-2.0): to drop public suffixes.
-- [Tranco](https://tranco-list.eu/) ranking: to find popular names that need review.
-- Public resolvers (AdGuard DNS, Cloudflare, Quad9): queried for second opinions on popular names only.
+- [Tranco](https://tranco-list.eu/) ranking and the free [Cisco Umbrella popularity list](https://umbrella.cisco.com/blog/cisco-umbrella-1-million): to find popular names that need review.
+- Free public filtering resolvers (AdGuard DNS, Control D, Cloudflare, Quad9, CleanBrowsing, Comodo, DNS0.eu,
+  Cisco OpenDNS): queried for second opinions on popular names only, never used as a source of entries.
+
+Not used: Fortinet FortiGuard and Cisco Talos reputation data. They are lookup services or licensed feeds
+whose terms do not allow bulk, automated use, and abuse.ch ThreatFox, whose exports now need an account key.
 
 ## Notes
 
