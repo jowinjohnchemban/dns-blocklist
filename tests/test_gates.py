@@ -74,6 +74,9 @@ class FakeOracle:
     def __init__(self, verdicts):
         self._verdicts = verdicts
 
+    def usable_filters(self):
+        return {"x": "x", "y": "y"}
+
     def verdicts_many(self, names):
         return {n: self._verdicts.get(n) for n in names}
 
