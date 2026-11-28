@@ -1,0 +1,29 @@
+# Names removed from the DEFAULT list (list.txt) only. They stay in strict.txt and in the
+# category lists, where blocking is the point.
+#
+# Purpose: keep the default list from interrupting things people rely on. These services are
+# legitimately tracking-related, but real apps and sites break without them:
+#   - deep-link and attribution services (links in e-mails and apps open the wrong place or fail)
+#   - tag-manager CDNs (sites load their own essential code through them)
+#   - shared hosting infrastructure (blocking it blocks every customer site)
+# Like allow.txt, an entry also covers every subdomain. Add a name only for a concrete breakage,
+# and say what broke in the commit message.
+
+branch.io            # deep links used by many apps and e-mails
+appsflyer.com        # attribution / deep links
+adjust.com           # attribution / deep links
+singular.net         # attribution / deep links
+kochava.com          # attribution / deep links
+mparticle.com        # customer-data pipeline used by app back ends
+braze.com            # in-app messaging back end
+braze.eu             # in-app messaging back end
+tiqcdn.com           # tag-manager CDN: sites load their own code through it
+marketingcloudapis.com  # e-mail marketing platform links
+websitewelcome.com   # shared hosting infrastructure
+addthis.com          # share buttons embedded by sites
+optimizely.com       # A/B testing that some sites need to render
+crashlytics.com      # app crash reporting, breaks nothing visible but some apps wait on it
+app-measurement.com  # Firebase SDK endpoint some apps wait on at start-up
+mixpanel.com         # product analytics, same
+statcounter.com      # site counters
+evergage.com         # personalisation platform

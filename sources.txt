@@ -1,0 +1,38 @@
+# category | name | url | license | homepage
+#
+# category decides which published list(s) a source feeds:
+#   ads, malware, trackers, analytics  -> that category's list AND the strict list (and, except analytics, the default list)
+#   general                            -> the default and strict lists only (the source mixes several
+#                                         purposes and cannot be split honestly)
+#
+# Every source is fetched on each run. If any one of them fails, nothing is published.
+# Add a source only after checking its licence is compatible with GPL-3.0 and recording it in
+# ATTRIBUTION.md.
+
+# --- ads ---------------------------------------------------------------------------------------
+ads | StevenBlack unified hosts | https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts | MIT | https://github.com/StevenBlack/hosts
+ads | HaGeZi Pop-up ads | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/popupads.txt | GPL-3.0 | https://github.com/hagezi/dns-blocklists
+ads | uBlock Origin filters | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/filters.txt | GPL-3.0 | https://github.com/uBlockOrigin/uAssets
+ads | EasyList | https://easylist.to/easylist/easylist.txt | GPL-3.0-or-later (dual with CC BY-SA 3.0) | https://easylist.to/
+
+# --- malware, phishing, scams ------------------------------------------------------------------
+malware | URLhaus malware hosts (malware-filter) | https://malware-filter.gitlab.io/malware-filter/urlhaus-filter-hosts.txt | MIT (data: CC0) | https://gitlab.com/malware-filter/urlhaus-filter
+malware | uBlock Origin badware | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/badware.txt | GPL-3.0 | https://github.com/uBlockOrigin/uAssets
+malware | HaGeZi Threat Intelligence Feeds (mini) | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/tif.mini.txt | GPL-3.0 | https://github.com/hagezi/dns-blocklists
+
+# --- trackers (cross-site tracking, fingerprinting) --------------------------------------------
+trackers | uBlock Origin privacy | https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/filters/privacy.txt | GPL-3.0 | https://github.com/uBlockOrigin/uAssets
+trackers | EasyPrivacy | https://easylist.to/easylist/easyprivacy.txt | GPL-3.0-or-later (dual with CC BY-SA 3.0) | https://easylist.to/
+
+# --- analytics and telemetry -------------------------------------------------------------------
+analytics | AdGuard Tracking Protection filter | https://filters.adtidy.org/extension/ublock/filters/3.txt | GPL-3.0 | https://github.com/AdguardTeam/AdguardFilters
+analytics | HaGeZi native telemetry: Amazon | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.amazon.txt | GPL-3.0 | https://github.com/hagezi/dns-blocklists
+analytics | HaGeZi native telemetry: Apple | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.apple.txt | GPL-3.0 | https://github.com/hagezi/dns-blocklists
+analytics | HaGeZi native telemetry: Huawei | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.huawei.txt | GPL-3.0 | https://github.com/hagezi/dns-blocklists
+analytics | HaGeZi native telemetry: LG webOS | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.lgwebos.txt | GPL-3.0 | https://github.com/hagezi/dns-blocklists
+analytics | HaGeZi native telemetry: Roku | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.roku.txt | GPL-3.0 | https://github.com/hagezi/dns-blocklists
+analytics | HaGeZi native telemetry: Samsung | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.samsung.txt | GPL-3.0 | https://github.com/hagezi/dns-blocklists
+analytics | HaGeZi native telemetry: Xiaomi | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/native.xiaomi.txt | GPL-3.0 | https://github.com/hagezi/dns-blocklists
+
+# --- general (default and strict lists only) --------------------------------------------------------------
+general | HaGeZi Multi | https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/multi.txt | GPL-3.0 | https://github.com/hagezi/dns-blocklists

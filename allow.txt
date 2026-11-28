@@ -1,0 +1,14 @@
+# Domains that must never be blocked, one per line. An entry also covers every subdomain.
+#
+# Anything here is removed from the list, and an exception line is written where a broader rule
+# would otherwise still block it. Add a domain only after confirming it is a false positive, and
+# say why in the commit message so the decision can be reviewed later.
+#
+
+
+# Found by the popular-site review (reviewed-blocked.txt): blocked by a source but not ads, trackers
+# or telemetry, so blocking them is a false positive for a general-purpose list.
+gvt2.com        # Google download infrastructure (Chrome components, Play)
+mybluehost.me   # shared hosting domain: blocking it blocks every customer site beneath it
+stripchat.com   # a website, not an ad or tracking service
+kwai.com        # a social video app, not an ad or tracking service
