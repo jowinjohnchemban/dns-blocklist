@@ -27,3 +27,31 @@ app-measurement.com  # Firebase SDK endpoint some apps wait on at start-up
 mixpanel.com         # product analytics, same
 statcounter.com      # site counters
 evergage.com         # personalisation platform
+
+# Affiliate and redirect links (blocking them breaks click-throughs to shops), paywall, app-push and
+# marketing platforms that real sign-ins and links depend on, and survey panels.
+awin1.com
+prf.hn
+pxf.io
+shareasale.com
+go2cloud.org
+viglink.com
+skimresources.com
+impactradius-event.com
+piano.io
+marketo.com
+rs6.net
+appboy.com
+urbanairship.com
+swrve.com
+treasuredata.com
+matomo.cloud
+parsely.com
+abtasty.com
+exponea.com
+curalate.com
+stape.io
+drift-pixel.ai
+kampyle.com
+researchnow.com
+macromill.com

@@ -12,3 +12,14 @@ gvt2.com        # Google download infrastructure (Chrome components, Play)
 mybluehost.me   # shared hosting domain: blocking it blocks every customer site beneath it
 stripchat.com   # a website, not an ad or tracking service
 kwai.com        # a social video app, not an ad or tracking service
+
+# Found by the second review (ranks 1,000-10,000, not blocked by any public resolver): ordinary
+# sites and services rather than ads, trackers or threats.
+com.com         # a general website
+joinhoney.com   # a browser shopping extension
+mywot.com       # a web-safety rating service
+camsoda.com     # an ordinary website
+ourdream.ai     # an ordinary website
+pcmax.jp        # an ordinary website
+emarketer.com   # a market-research publisher
+clck.ru         # a link shortener: links break when it is blocked
